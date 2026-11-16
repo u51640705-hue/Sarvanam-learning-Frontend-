@@ -1,70 +1,80 @@
-# Getting Started with Create React App
+# Sarvanam Learning Platform - Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React (Create React App) frontend for the Sarvanam Learning Platform - a MERN stack training management system.
+
+## Features
+
+- **Authentication**: JWT-based auth with role-based access (ADMIN, TRAINER, LEARNER)
+- **Dashboard**: Course Navigation, Upcoming Lessons, Current Running Courses, Recent Notifications
+- **Course Details**: Video player with progress tracking, lesson-based video organization
+- **Admin Panel**: 
+  - Course Management (create/edit/delete courses with embedded lesson CRUD)
+  - Training Video Management (upload to Cloudinary, schedule, publish)
+  - Upcoming Video Management
+  - User Management
+  - Support Issues
+- **Responsive Design**: Locked UI-SPEC compliant layouts
+
+## Tech Stack
+
+- React 18 (Create React App)
+- React Router v6
+- CSS Modules / Custom CSS
+- Cloudinary for video uploads
+- IndexedDB for offline completion tracking
 
 ## Available Scripts
 
-In the project directory, you can run:
-
 ### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Runs the app in development mode at [http://localhost:3000](http://localhost:3000)
 
 ### `npm run build`
+Builds for production to the `build` folder (deployed to IIS at `http://localhost:81`)
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### `npm test`
+Launches test runner
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Project Structure
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```
+src/
+├── Components/
+│   ├── Admin/           # Admin panel components
+│   │   ├── CourseManagement.jsx
+│   │   ├── TrainingVideos.jsx
+│   │   ├── UpcomingVideoManagement.jsx
+│   │   ├── UserManagement.jsx
+│   │   └── SupportIssues.jsx
+│   ├── Dashboard/       # Dashboard components
+│   │   ├── Dashboard.jsx
+│   │   ├── UpcomingLessonsSection.jsx
+│   │   └── UpcomingLessonDetail.jsx
+│   ├── Training/        # Learner-facing training components
+│   │   └── CourseDetails.jsx
+│   └── SlideBar/        # Navigation sidebar
+├── Utils/
+│   ├── api.js           # API client with auth
+│   ├── courseLessons.js # Course/lesson constants
+│   └── trainingVideoStorage.js
+└── App.js               # Routes & auth guards
+```
 
-### `npm run eject`
+## Environment
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Requires backend API at `http://localhost:5000/api` (configured in `src/Utils/api.js`)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Deployment
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+npm run build
+# Copy build/* to C:\inetpub\wwwroot\SarvanamLearning (IIS)
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+IIS `web.config` handles SPA routing with rewrite rules.
 
-## Learn More
+## UI-SPEC Compliance
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Locked designs in `../UI-SPEC/`:
+- Course Navigation (344px sidebar, 71px cards)
+- Upcoming Lessons (365px, 86px cards)  
+- Upcoming Lesson Detail (/lesson/:lessonId with countdown)
