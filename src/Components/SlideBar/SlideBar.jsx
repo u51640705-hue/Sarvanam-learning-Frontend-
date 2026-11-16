@@ -1,39 +1,46 @@
-
+import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+
+import { api } from "../../Utils/api";
+
 import "./SlideBar.css";
 
 function SlideBar({ role = "Learner" }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const isAdmin = role === "Admin";
+  const isAdmin = role === "ADMIN";
+  const canManageTraining = isAdmin || role === "TRAINER";
 
-  const menuItems = [
-    "Dashboard",
-    "Administrator",
-    "Application Setup",
-    "Front Office",
-    "Banquet",
-    "Point of Sale",
-    "Inventory",
-    "Costing",
-    "Finance",
-    "Document Center",
-    "House Keeping",
-    "Marketing",
-    "Budget",
-    "Maintainance",
-  ];
+  const [courses, setCourses] = useState([]);
+
+  useEffect(() => {
+    const loadCourses = async () => {
+      try {
+        const data = await api.getCourses();
+        setCourses(data);
+      } catch (error) {
+        console.error("Failed to load courses for sidebar:", error);
+      }
+    };
+    loadCourses();
+  }, []);
 
   const handleNavigation = (item) => {
     if (item === "Dashboard") {
       navigate("/");
     } else if (item === "Administrator") {
-      if (isAdmin) navigate("/admin");
-    } else if (
-      ["Application Setup", "Front Office", "Point of Sale", "Inventory", "Finance"].includes(item)
-    ) {
-      navigate(`/courses/${encodeURIComponent(item)}`);
+      if (canManageTraining) navigate("/admin");
+    } else if (item === "Application Setup") {
+      // Legacy item - map to General Setup or first course
+      const target = courses.find(c => c.title === "General Setup") || courses[0];
+      if (target) navigate(`/courses/${encodeURIComponent(target.title)}`);
+    } else {
+      // Try to find matching course
+      const course = courses.find(c => c.title === item);
+      if (course) {
+        navigate(`/courses/${encodeURIComponent(course.title)}`);
+      }
     }
   };
 
@@ -51,11 +58,40 @@ function SlideBar({ role = "Learner" }) {
 
   const activePage = getActivePage();
 
+  // Original menu items from old UI (with dynamic courses appended if not in list)
+  const staticMenuItems = [
+    "Dashboard",
+    "Administrator",
+    "Application Setup",
+    "Front Office",
+    "Banquet",
+    "Point of Sale",
+    "Inventory",
+    "Costing",
+    "Finance",
+    "Document Center",
+    "House Keeping",
+    "Marketing",
+    "Budget",
+    "Maintainance",
+    "Reports",
+  ];
+
+  // Add any dynamic courses not in static list
+  const dynamicCourses = courses
+    .filter(c => !staticMenuItems.includes(c.title))
+    .map(c => c.title);
+
+  const menuItems = [
+    ...staticMenuItems,
+    ...dynamicCourses,
+  ];
+
   return (
     <div className="slide-bar">
       <ul>
         {menuItems.map((item) => {
-          if (item === "Administrator" && !isAdmin) {
+          if (item === "Administrator" && !canManageTraining) {
             return null;
           }
 

@@ -1,0 +1,550 @@
+
+.course-management {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(100vh - 70px);
+  padding: 30px;
+  background: #f6f8fc;
+  color: #182338;
+}
+
+.cm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.cm-back {
+  border: none;
+  background: transparent;
+  color: #3159a8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.cm-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.cm-header p,
+.cm-table-header p {
+  color: #748095;
+  font-size: 13px;
+  margin: 0;
+}
+
+.cm-add-button,
+.cm-save-button {
+  border: none;
+  background: #3159a8;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cm-add-button:hover,
+.cm-save-button:hover {
+  background: #244788;
+}
+
+.cm-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.cm-stat-card {
+  background: white;
+  border: 1px solid #e8edf4;
+  border-radius: 13px;
+  padding: 20px;
+}
+
+.cm-stat-card span {
+  display: block;
+  color: #748095;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.cm-stat-card strong {
+  font-size: 27px;
+  color: #182338;
+}
+
+.cm-success,
+.cm-error {
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+
+.cm-success {
+  background: #e8f7ee;
+  color: #207443;
+}
+
+.cm-error {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.cm-form,
+.cm-table-section {
+  background: white;
+  border: 1px solid #e8edf4;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 22px;
+}
+
+.cm-form h2,
+.cm-table-header h2 {
+  margin: 0 0 18px;
+  font-size: 18px;
+}
+
+.cm-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cm-field label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cm-field input,
+.cm-field select,
+.cm-field textarea,
+.cm-filters input,
+.cm-filters select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #dce3ed;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  font: inherit;
+  font-size: 13px;
+}
+
+.cm-field input:focus,
+.cm-field select:focus,
+.cm-field textarea:focus,
+.cm-filters input:focus,
+.cm-filters select:focus {
+  border-color: #3159a8;
+}
+
+.cm-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.cm-cancel-button {
+  border: 1px solid #dce3ed;
+  background: white;
+  padding: 11px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cm-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.cm-filters {
+  display: flex;
+  gap: 10px;
+}
+
+.cm-filters input {
+  min-width: 190px;
+}
+
+.cm-filters select {
+  min-width: 125px;
+}
+
+.cm-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.cm-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.cm-table th {
+  background: #f7f9fc;
+  color: #748095;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 14px;
+}
+
+.cm-table td {
+  padding: 14px;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 13px;
+}
+
+.cm-course-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cm-trainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cm-status,
+.cm-role {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cm-active {
+  background: #e8f7ee;
+  color: #207443;
+}
+
+.cm-inactive {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.cm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.cm-edit,
+.cm-delete {
+  border: none;
+  padding: 7px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cm-edit {
+  background: #edf2ff;
+  color: #3159a8;
+}
+
+.cm-delete {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.cm-delete:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cm-empty {
+  text-align: center;
+  color: #748095;
+  padding: 30px !important;
+}
+
+@media (max-width: 850px) {
+  .cm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cm-table-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cm-filters {
+    width: 100%;
+  }
+
+  .cm-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cm-filters {
+    flex-direction: column;
+  }
+
+  .cm-stats {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .course-management {
+    padding: 18px;
+  }
+
+  .cm-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cm-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cm-filters {
+    flex-direction: column;
+  }
+
+  .cm-stats {
+    gap: 10px;
+  }
+}
+
+/* Lesson Management Styles */
+.cm-lessons-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e8edf4;
+}
+
+.cm-lessons-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.cm-lessons-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #182338;
+}
+
+.cm-lessons-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #748095;
+}
+
+.cm-lesson-form {
+  margin-bottom: 16px;
+}
+
+.cm-lesson-add-row,
+.cm-lesson-edit-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cm-lesson-add-row input,
+.cm-lesson-edit-row input {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 12px;
+  border: 1px solid #dce3ed;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.cm-lesson-add-row input:focus,
+.cm-lesson-edit-row input:focus {
+  border-color: #3159a8;
+  outline: none;
+}
+
+.cm-lesson-add,
+.cm-lesson-save,
+.cm-lesson-cancel {
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cm-lesson-add,
+.cm-lesson-save {
+  background: #3159a8;
+  color: white;
+}
+
+.cm-lesson-add:hover,
+.cm-lesson-save:hover {
+  background: #244788;
+}
+
+.cm-lesson-cancel {
+  background: #f1f3f6;
+  color: #4a5568;
+  border: 1px solid #dce3ed;
+}
+
+.cm-lesson-cancel:hover {
+  background: #e8edf4;
+}
+
+.cm-lessons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cm-lessons-empty {
+  color: #748095;
+  font-size: 13px;
+  padding: 16px;
+  text-align: center;
+  background: #f7f9fc;
+  border-radius: 8px;
+  border: 1px dashed #dce3ed;
+}
+
+.cm-lesson-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #fafbfd;
+  border: 1px solid #e8edf4;
+  border-radius: 8px;
+}
+
+.cm-lesson-order {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: #edf2ff;
+  color: #3159a8;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.cm-lesson-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cm-lesson-info strong {
+  display: block;
+  font-size: 13px;
+  color: #182338;
+}
+
+.cm-lesson-desc {
+  display: block;
+  font-size: 12px;
+  color: #748095;
+  margin-top: 2px;
+}
+
+.cm-lesson-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.cm-lesson-move,
+.cm-lesson-edit,
+.cm-lesson-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: #f1f3f6;
+  color: #4a5568;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.cm-lesson-move:hover:not(:disabled),
+.cm-lesson-edit:hover,
+.cm-lesson-delete:hover {
+  background: #e8edf4;
+}
+
+.cm-lesson-move:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cm-lesson-edit:hover {
+  background: #edf2ff;
+  color: #3159a8;
+}
+
+.cm-lesson-delete:hover {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+/* Responsive for lessons section */
+@media (max-width: 600px) {
+  .cm-lesson-add-row,
+  .cm-lesson-edit-row {
+    flex-direction: column;
+  }
+
+  .cm-lesson-add-row input,
+  .cm-lesson-edit-row input {
+    width: 100%;
+  }
+
+  .cm-lesson-add,
+  .cm-lesson-save,
+  .cm-lesson-cancel {
+    width: 100%;
+  }
+
+  .cm-lesson-item {
+    flex-wrap: wrap;
+  }
+
+  .cm-lesson-actions {
+    width: 100%;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+}

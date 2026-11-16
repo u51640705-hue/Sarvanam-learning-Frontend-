@@ -1,19 +1,16 @@
 
 import React, { useEffect, useState } from "react";
-import {
-  getUsers,
-  addUser,
-  updateUser,
-  deleteUser,
-} from "../../Utils/userStorage";
+import { api } from "../../Utils/api";
 
 import "./UserManagement.css";
 
 const emptyForm = {
   username: "",
+  name: "",
+  email: "",
   password: "",
-  role: "Learner",
-  status: "Active",
+  role: "LEARNER",
+  status: "ACTIVE",
 };
 
 function UserManagement({ onBack, currentUsername = "admin" }) {
@@ -25,26 +22,26 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
   const [roleFilter, setRoleFilter] = useState("All");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const loadUsers = () => {
-    setUsers(getUsers());
+  const loadUsers = async () => {
+    try {
+      const data = await api.getUsers();
+      setUsers(data || []);
+    } catch (err) {
+      setError(err.message || "Failed to load users.");
+    }
   };
 
   useEffect(() => {
     loadUsers();
   }, []);
 
-  const activeUsers = users.filter(
-    (user) => user.status === "Active"
-  ).length;
+  const activeUsers = users.filter((user) => user.status === "ACTIVE").length;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    setForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+    setForm((previous) => ({ ...previous, [name]: value }));
   };
 
   const openAddForm = () => {
@@ -58,27 +55,29 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
   const openEditForm = (user) => {
     setForm({
       username: user.username,
+      name: user.name || "",
+      email: user.email || "",
       password: "",
       role: user.role,
       status: user.status,
     });
-
     setEditingId(user.id);
     setError("");
     setMessage("");
     setShowForm(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
     setError("");
     setMessage("");
 
     const username = form.username.trim();
+    const name = form.name.trim();
+    const email = form.email.trim();
 
-    if (!username) {
-      setError("Username is required.");
+    if (!username || !name || !email) {
+      setError("Username, name and email are required.");
       return;
     }
 
@@ -87,44 +86,44 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
       return;
     }
 
+    setLoading(true);
     try {
       if (editingId) {
-        const existingUser = users.find(
-          (user) => user.id === editingId
-        );
-
-        updateUser({
-          ...existingUser,
+        await api.updateUser(editingId, {
           username,
-          password: form.password.trim()
-            ? form.password
-            : existingUser.password,
+          name,
+          email,
+          ...(form.password.trim() && { password: form.password }),
           role: form.role,
           status: form.status,
         });
-
         setMessage("User updated successfully.");
       } else {
-        addUser({
+        await api.createUser({
           username,
+          name,
+          email,
           password: form.password,
           role: form.role,
           status: form.status,
         });
-
         setMessage("User created successfully.");
       }
 
-      loadUsers();
+      await loadUsers();
       setShowForm(false);
       setForm(emptyForm);
       setEditingId(null);
     } catch (err) {
-      setError(err.message || "Something went wrong.");
+      setError(
+        (err.data && err.data.message) || err.message || "Something went wrong."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleDelete = (user) => {
+  const handleDelete = async (user) => {
     if (user.username === currentUsername) {
       setError("You cannot delete your own account.");
       return;
@@ -136,20 +135,25 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
 
     if (!confirmed) return;
 
-    deleteUser(user.id);
-    loadUsers();
-    setMessage("User deleted successfully.");
-    setError("");
+    setLoading(true);
+    try {
+      await api.deleteUser(user.id);
+      await loadUsers();
+      setMessage("User deleted successfully.");
+      setError("");
+    } catch (err) {
+      setError(err.message || "Failed to delete user.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const filteredUsers = users.filter((user) => {
-    const matchesSearch = user.username
+    const matchesSearch = (user.username || "")
       .toLowerCase()
       .includes(search.toLowerCase());
-
     const matchesRole =
       roleFilter === "All" || user.role === roleFilter;
-
     return matchesSearch && matchesRole;
   });
 
@@ -165,7 +169,11 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
           <p>Manage users, account roles and access status.</p>
         </div>
 
-        <button className="um-add-button" onClick={openAddForm}>
+        <button
+          className="um-add-button"
+          onClick={openAddForm}
+          disabled={loading}
+        >
           + Add New User
         </button>
       </div>
@@ -184,14 +192,14 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
         <div className="um-stat-card">
           <span>Trainers</span>
           <strong>
-            {users.filter((user) => user.role === "Trainer").length}
+            {users.filter((user) => user.role === "TRAINER").length}
           </strong>
         </div>
 
         <div className="um-stat-card">
           <span>Learners</span>
           <strong>
-            {users.filter((user) => user.role === "Learner").length}
+            {users.filter((user) => user.role === "LEARNER").length}
           </strong>
         </div>
       </div>
@@ -216,6 +224,29 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
             </div>
 
             <div className="um-field">
+              <label>Full Name</label>
+              <input
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                placeholder="Enter full name"
+                required
+              />
+            </div>
+
+            <div className="um-field">
+              <label>Email</label>
+              <input
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="Enter email"
+                required
+              />
+            </div>
+
+            <div className="um-field">
               <label>
                 Password {editingId && "(Leave blank to keep current password)"}
               </label>
@@ -224,7 +255,9 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
                 name="password"
                 value={form.password}
                 onChange={handleChange}
-                placeholder={editingId ? "Optional new password" : "Enter password"}
+                placeholder={
+                  editingId ? "Optional new password" : "Enter password"
+                }
                 required={!editingId}
               />
             </div>
@@ -236,9 +269,9 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
                 value={form.role}
                 onChange={handleChange}
               >
-                <option value="Admin">Admin</option>
-                <option value="Trainer">Trainer</option>
-                <option value="Learner">Learner</option>
+                <option value="ADMIN">Admin</option>
+                <option value="TRAINER">Trainer</option>
+                <option value="LEARNER">Learner</option>
               </select>
             </div>
 
@@ -249,14 +282,18 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
                 value={form.status}
                 onChange={handleChange}
               >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
               </select>
             </div>
           </div>
 
           <div className="um-form-actions">
-            <button type="submit" className="um-save-button">
+            <button
+              type="submit"
+              className="um-save-button"
+              disabled={loading}
+            >
               {editingId ? "Update User" : "Create User"}
             </button>
 
@@ -264,6 +301,7 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
               type="button"
               className="um-cancel-button"
               onClick={() => setShowForm(false)}
+              disabled={loading}
             >
               Cancel
             </button>
@@ -303,6 +341,8 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
             <thead>
               <tr>
                 <th>Username</th>
+                <th>Name</th>
+                <th>Email</th>
                 <th>Role</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -316,7 +356,7 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
                     <td>
                       <div className="um-user-name">
                         <div className="um-avatar">
-                          {user.username.charAt(0).toUpperCase()}
+                          {(user.username || "").charAt(0).toUpperCase()}
                         </div>
                         <strong>{user.username}</strong>
                         {user.username === currentUsername && (
@@ -325,8 +365,12 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
                       </div>
                     </td>
 
+                    <td>{user.name || "-"}</td>
+
+                    <td>{user.email || "-"}</td>
+
                     <td>
-                      <span className={`um-role um-role-${user.role.toLowerCase()}`}>
+                      <span className={`um-role um-role-${(user.role || "").toLowerCase()}`}>
                         {user.role}
                       </span>
                     </td>
@@ -348,6 +392,7 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
                         <button
                           className="um-edit"
                           onClick={() => openEditForm(user)}
+                          disabled={loading}
                         >
                           Edit
                         </button>
@@ -355,7 +400,9 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
                         <button
                           className="um-delete"
                           onClick={() => handleDelete(user)}
-                          disabled={user.username === currentUsername}
+                          disabled={
+                            loading || user.username === currentUsername
+                          }
                         >
                           Delete
                         </button>
@@ -365,7 +412,7 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="4" className="um-empty">
+                  <td colSpan="6" className="um-empty">
                     No users found.
                   </td>
                 </tr>

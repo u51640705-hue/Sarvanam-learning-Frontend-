@@ -2,68 +2,41 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
-import {
-  getTrainingVideos,
-  getCompletedVideos,
-  markVideoCompleted,
-} from "../../Utils/trainingVideoStorage";
+import { markVideoCompleted } from "../../Utils/trainingVideoStorage";
+import { api } from "../../Utils/api";
+import { COURSE_LESSONS } from "../../Utils/courseLessons";
 
 import "./CourseDetails.css";
 
 const COURSE_DETAILS = {
   "Front Office": {
     description:
-      "Learn reservation, guest management and front office operations.",
-    lessons: [
-      "Reservation",
-      "Check-in",
-      "Check-out",
-      "Guest Management",
-    ],
+      "Reservation, Check-in and Check-out",
   },
 
   "Point of Sale": {
     description:
-      "Learn billing, KOT, menu management and sales operations.",
-    lessons: [
-      "Billing",
-      "KOT",
-      "Menu Management",
-      "Sales",
-    ],
+      "Billing and sales operations",
   },
 
   Inventory: {
     description:
-      "Learn stock management, GRN, purchasing and store operations.",
-    lessons: [
-      "Stock Management",
-      "GRN",
-      "Purchase",
-      "Store Management",
-    ],
+      "Stock and store management",
   },
 
   Finance: {
     description:
-      "Understand vouchers, transactions and financial reports.",
-    lessons: [
-      "Vouchers",
-      "Transactions",
-      "Financial Reports",
-      "Accounting",
-    ],
+      "Accounting and transactions",
   },
 
   "General Setup": {
     description:
-      "Learn user permissions and system configuration.",
-    lessons: [
-      "Rights and Permissions",
-      "User Creation",
-      "Outlet Configuration",
-      "System Configuration",
-    ],
+      "System configuration",
+  },
+
+  Reports: {
+    description:
+      "Learn report generation, analytics, and data visualization.",
   },
 };
 
@@ -117,40 +90,73 @@ function CourseDetails() {
   const [completedVideoIds, setCompletedVideoIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [lessons, setLessons] = useState([]);
 
   // Load published videos and completion records.
   useEffect(() => {
     let mounted = true;
 
-    const loadVideos = async () => {
+    const loadData = async () => {
       setLoading(true);
       setError("");
 
       try {
+        const username = localStorage.getItem("sarvanam_logged_in_user") || "";
+        
+        // First find the courseId
+        const courses = await api.getCourses();
+        const foundCourse = courses.find(c => c.title === course);
+        const courseId = foundCourse?.id;
+        const sidebarCourseId = `sidebar-${course}`;
+
+        // Fetch lessons from backend if we have a valid courseId
+        if (courseId) {
+          try {
+            const lessonsData = await api.getLessonsByCourse(courseId);
+            if (mounted) {
+              setLessons(lessonsData.map(l => l.title));
+            }
+          } catch (lessonErr) {
+            console.error("Failed to fetch lessons:", lessonErr);
+            // Fallback to hardcoded lessons
+            if (mounted) {
+              setLessons(COURSE_LESSONS[course] || []);
+            }
+          }
+        } else {
+          // No courseId found, use hardcoded lessons
+          if (mounted) {
+            setLessons(COURSE_LESSONS[course] || []);
+          }
+        }
+
         const [data, completedData] = await Promise.all([
-          getTrainingVideos(),
-          getCompletedVideos(),
+          api.getTrainingVideos(),
+          api.getCompletedVideos(username),
         ]);
 
         if (mounted) {
+          // Check for both real courseId and sidebar- prefix (legacy data)
           const publishedVideos = data.filter(
             (video) =>
               video.isPublished &&
-              video.file &&
-              (video.course === course ||
-                (!video.course && video.category === course))
+              video.videoUrl &&
+              (!video.releaseDate || new Date(video.releaseDate) <= new Date()) &&
+              (video.courseId === courseId ||
+                video.courseId === sidebarCourseId ||
+                (video.course && video.course === course) ||
+                (video.courseTitle && video.courseTitle === course))
           );
 
           setVideos(sortVideosFIFO(publishedVideos));
 
           setCompletedVideoIds(
             completedData
-              .filter((item) =>
-                publishedVideos.some(
-                  (video) => video.id === item.videoId
-                )
-              )
-              .map((item) => item.videoId)
+              .filter((item) => {
+                const videoId = item.videoId || item; // API returns strings, IndexedDB returns objects
+                return publishedVideos.some((video) => video.id === videoId);
+              })
+              .map((item) => item.videoId || item)
           );
         }
       } catch (err) {
@@ -166,7 +172,7 @@ function CourseDetails() {
       }
     };
 
-    loadVideos();
+    loadData();
 
     return () => {
       mounted = false;
@@ -175,21 +181,11 @@ function CourseDetails() {
 
   // Create video URL for the selected video.
   const videoUrl = useMemo(() => {
-    if (!selectedVideo?.file) return "";
+    if (!selectedVideo?.videoUrl) return "";
 
-    return URL.createObjectURL(selectedVideo.file);
+    return selectedVideo.videoUrl;
   }, [selectedVideo]);
 
-  // Release video URL when switching or closing videos.
-  useEffect(() => {
-    return () => {
-      if (videoUrl) {
-        URL.revokeObjectURL(videoUrl);
-      }
-    };
-  }, [videoUrl]);
-
-  // FIFO playlist: oldest uploaded video first.
   const playlist = useMemo(() => {
     return videos;
   }, [videos]);
@@ -304,7 +300,7 @@ function CourseDetails() {
         <div className="course-details-stats">
 
           <div>
-            <strong>{details.lessons.length}</strong>
+            <strong>{lessons.length}</strong>
             <span>Total Lessons</span>
           </div>
 
@@ -361,7 +357,7 @@ function CourseDetails() {
             {error}
           </p>
         ) : (
-          details.lessons.map((lesson, index) => {
+          lessons.map((lesson, index) => {
             const lessonVideos = getLessonVideos(lesson);
 
             const lessonCompleted = lessonVideos.filter(

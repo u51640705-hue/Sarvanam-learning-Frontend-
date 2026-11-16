@@ -1,23 +1,35 @@
 
 import { useState } from "react";
-import { authenticateUser } from "../../Utils/userStorage";
+import { api } from "../../Utils/api";
 import "./Login.css";
 
 function Login({ onLogin }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    const user = authenticateUser(username, password);
+    try {
+      const { user, token } = await api.login(username, password);
 
-    if (user) {
-      setError("");
-      onLogin(user);
-    } else {
-      setError("Invalid username or password, or account is inactive.");
+      onLogin({
+        username: user.username,
+        role: user.role,
+        token,
+      });
+    } catch (err) {
+      setError(
+        (err.data && err.data.message) ||
+          err.message ||
+          "Invalid username or password, or account is inactive."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -53,10 +65,10 @@ function Login({ onLogin }) {
             </p>
 
             <div className="login-input-group">
-              <label>Username</label>
+              <label>Username / Email</label>
               <input
                 type="text"
-                placeholder="Enter username"
+                placeholder="Enter username or email"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
@@ -76,8 +88,8 @@ function Login({ onLogin }) {
 
             {error && <p className="login-error">{error}</p>}
 
-            <button type="submit" className="login-button">
-              Login
+            <button type="submit" className="login-button" disabled={loading}>
+              {loading ? "Signing in..." : "Login"}
             </button>
           </form>
         </div>

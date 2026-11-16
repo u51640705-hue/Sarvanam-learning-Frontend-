@@ -3,15 +3,17 @@ import React, { useState } from "react";
 
 import SupportIssues from "./SupportIssues";
 import TrainingVideos from "./TrainingVideos";
+import UpcomingVideoManagement from "./UpcomingVideoManagement";
 import UserManagement from "./UserManagement";
+import CourseManagement from "./CourseManagement";
 
 import "./Admin.css";
 
 function Admin({ role = "Learner", username = "admin" }) {
   const [activeSection, setActiveSection] = useState("");
 
-  const isAdmin = role === "Admin";
-  const canManageTraining = isAdmin || role === "Trainer";
+  const isAdmin = role === "ADMIN";
+  const canManageTraining = isAdmin || role === "TRAINER";
 
   if (activeSection === "support-issues" && isAdmin) {
     return <SupportIssues onBack={() => setActiveSection("")} />;
@@ -23,11 +25,26 @@ function Admin({ role = "Learner", username = "admin" }) {
     );
   }
 
+  if (activeSection === "upcoming-videos" && canManageTraining) {
+    return (
+      <UpcomingVideoManagement onBack={() => setActiveSection("")} />
+    );
+  }
+
   if (activeSection === "user-management" && isAdmin) {
     return (
       <UserManagement
         onBack={() => setActiveSection("")}
         currentUsername={username}
+      />
+    );
+  }
+
+  if (activeSection === "course-management" && canManageTraining) {
+    return (
+      <CourseManagement
+        onBack={() => setActiveSection("")}
+        role={role}
       />
     );
   }
@@ -81,6 +98,21 @@ function Admin({ role = "Learner", username = "admin" }) {
           </button>
         )}
 
+        {canManageTraining && (
+          <button
+            type="button"
+            className="admin-section-card"
+            onClick={() => setActiveSection("upcoming-videos")}
+          >
+            <div className="admin-card-icon">⏰</div>
+            <h3>Upcoming Video Management</h3>
+            <p>
+              Schedule and manage upcoming training videos with future release dates.
+            </p>
+            <span className="admin-card-link">Schedule Videos →</span>
+          </button>
+        )}
+
         {isAdmin && (
           <button
             type="button"
@@ -93,6 +125,23 @@ function Admin({ role = "Learner", username = "admin" }) {
               Create accounts, assign roles, update users and manage access status.
             </p>
             <span className="admin-card-link">Manage Users →</span>
+          </button>
+        )}
+
+        {canManageTraining && (
+          <button
+            type="button"
+            className="admin-section-card"
+            onClick={() => setActiveSection("course-management")}
+          >
+            <div className="admin-card-icon">📚</div>
+            <h3>Course Management</h3>
+            <p>
+              {isAdmin
+                ? "Create, edit and assign trainers to courses."
+                : "View your assigned courses."}
+            </p>
+            <span className="admin-card-link">Manage Courses →</span>
           </button>
         )}
 

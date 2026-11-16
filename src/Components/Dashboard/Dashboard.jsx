@@ -1,11 +1,9 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import {
-  getTrainingVideos,
-  getCompletedVideos,
-} from "../../Utils/trainingVideoStorage";
+import { api } from "../../Utils/api";
+import { getSidebarCourses } from "../../Utils/courseLessons";
+import UpcomingLessonsSection from "./UpcomingLessonsSection";
 
 import "./Dashboard.css";
 
@@ -13,201 +11,273 @@ function Dashboard() {
   const navigate = useNavigate();
 
   const username =
-    localStorage.getItem("sarvanam_logged_in_user") || "User";
+    localStorage.getItem("sarvanam_logged_in_user") || "admin";
 
   const [courseProgress, setCourseProgress] = useState({});
   const [loadingProgress, setLoadingProgress] = useState(true);
-
-  // Courses displayed on the dashboard.
-  const courses = [
-    {
-      title: "Front Office",
-      description: "Reservation and guest management",
-      color: "#0757c8",
-    },
-    {
-      title: "Point of Sale",
-      description: "Billing and sales operations",
-      color: "#ff9f1c",
-    },
-    {
-      title: "Inventory",
-      description: "Stock and GRN management",
-      color: "#f45135",
-    },
-    {
-      title: "Finance",
-      description: "Vouchers and financial reports",
-      color: "#08b9df",
-    },
-  ];
-
-  // Load progress belonging only to the logged-in user.
-  
-useEffect(() => {
-  let mounted = true;
-
-  const loadCourseProgress = async () => {
-    try {
-      const [allVideos, completedVideos] = await Promise.all([
-        getTrainingVideos(),
-        getCompletedVideos(username),
-      ]);
-
-      const progressData = {};
-
-      courses.forEach((course) => {
-        const courseVideos = allVideos.filter(
-          (video) =>
-            video.isPublished &&
-            video.file &&
-            (video.course === course.title ||
-              (!video.course && video.category === course.title))
-        );
-
-        const completedIds = new Set(
-          completedVideos
-            .filter((item) => item.course === course.title)
-            .map((item) => item.videoId)
-        );
-
-        const completedCount = courseVideos.filter(
-          (video) => completedIds.has(video.id)
-        ).length;
-
-        const totalCount = courseVideos.length;
-
-        const percentage =
-          totalCount > 0
-            ? Math.round((completedCount / totalCount) * 100)
-            : 0;
-
-        progressData[course.title] = {
-          percentage,
-          completedCount,
-          totalCount,
-        };
-      });
-
-      if (mounted) {
-        setCourseProgress(progressData);
-      }
-    } catch (error) {
-      console.error("Unable to load course progress:", error);
-    } finally {
-      if (mounted) {
-        setLoadingProgress(false);
-      }
-    }
-  };
-
-  // Load progress when dashboard opens.
-  loadCourseProgress();
-
-  // Listen for video completion events.
-  const handleProgressUpdate = (event) => {
-    if (event.detail?.username === username) {
-      loadCourseProgress();
-    }
-  };
-
-  window.addEventListener(
-    "trainingProgressUpdated",
-    handleProgressUpdate
-  );
-
-  // Refresh progress when returning to the browser tab.
-  const handleVisibilityChange = () => {
-    if (document.visibilityState === "visible") {
-      loadCourseProgress();
-    }
-  };
-
-  document.addEventListener(
-    "visibilitychange",
-    handleVisibilityChange
-  );
-
-  return () => {
-    mounted = false;
-
-    window.removeEventListener(
-      "trainingProgressUpdated",
-      handleProgressUpdate
-    );
-
-    document.removeEventListener(
-      "visibilitychange",
-      handleVisibilityChange
-    );
-  };
-}, [username]);
-
-
-  const upcoming = [
-    {
-      title: "Rights and User Creation",
-      time: "Learn user permissions and access",
-    },
-    {
-      title: "Reports",
-      time: "Understand reports and their functions",
-    },
-    {
-      title: "Menu, Outlet and Categories",
-      time: "Learn POS configuration",
-    },
-  ];
-
-  const courseList = [
-    {
-      icon: "▣",
-      title: "Front Office",
-      detail: "Reservation, Check-in and Check-out",
-    },
-    {
-      icon: "▤",
-      title: "Point of Sale",
-      detail: "Billing and sales operations",
-    },
-    {
-      icon: "▦",
-      title: "Inventory",
-      detail: "Stock and store management",
-    },
-    {
-      icon: "▧",
-      title: "Finance",
-      detail: "Accounting and transactions",
-    },
-    {
-      icon: "⚙",
-      title: "General Setup",
-      detail: "System configuration",
-    },
-  ];
-
-  const notifications = [
-    {
-      time: "10:10",
-      text: "Reservation video is still pending",
-      color: "#0757c8",
-    },
-    {
-      time: "12:10",
-      text: "Reports training video will be launched soon",
-      color: "#119c80",
-    },
-    {
-      time: "01:10",
-      text: "Additional videos to enhance your learning",
-      color: "#08b9df",
-    },
-  ];
+  const [courses, setCourses] = useState([]);
+  const [runningCourses, setRunningCourses] = useState([]);
 
   const openCourse = (courseName) => {
     navigate(`/courses/${encodeURIComponent(courseName)}`);
   };
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadDashboardData = async () => {
+      try {
+        const [allVideos, completedVideos, allCourses] = await Promise.all([
+          api.getTrainingVideos(),
+          api.getCompletedVideos(username).catch(() => []), // Handle missing endpoint gracefully
+          api.getCourses(),
+        ]);
+
+        const now = new Date();
+
+        // Filter published + released videos for learners
+        const releasedVideos = allVideos.filter(
+          (v) =>
+            v.isPublished &&
+            v.videoUrl &&
+            (!v.releaseDate || new Date(v.releaseDate) <= now)
+        );
+
+        // Upcoming (scheduled) videos
+        const scheduledVideos = allVideos.filter(
+          (v) =>
+            v.isPublished &&
+            v.videoUrl &&
+            v.releaseDate &&
+            new Date(v.releaseDate) > now
+        );
+
+        // Course color mapping
+        const COURSE_COLORS = {
+          "Front Office": "#0757c8",
+          "Point of Sale": "#f45135",
+          "Inventory": "#ef4444",
+          "Finance": "#06b6d4",
+          "General Setup": "#8b5cf6",
+          "Application Setup": "#0757c8",
+          "Banquet": "#ec4899",
+          "Costing": "#06b6d4",
+          "Document Center": "#84cc16",
+          "House Keeping": "#f97316",
+          "Marketing": "#6366f1",
+          "Budget": "#14b8a6",
+          "Maintainance": "#ef4444",
+        };
+
+        const COURSE_ICONS = {
+          "Front Office": "▣",
+          "Point of Sale": "▤",
+          "Inventory": "▦",
+          "Finance": "▧",
+          "General Setup": "⚙",
+          "Application Setup": "▣",
+          "Banquet": "▣",
+          "Costing": "▤",
+          "Document Center": "▦",
+          "House Keeping": "▧",
+          "Marketing": "⚙",
+          "Budget": "▣",
+          "Maintainance": "▤",
+        };
+
+        // Create merged course list: API courses + sidebar courses not in API
+        const sidebarCourses = getSidebarCourses();
+        const apiCourseTitles = new Set(allCourses.map(c => c.title));
+        
+        const mergedCourses = [
+          ...allCourses,
+          ...sidebarCourses
+            .filter(title => !apiCourseTitles.has(title))
+            .map(title => ({
+              id: `sidebar-${title}`,
+              title,
+              description: "",
+              isSidebar: true
+            }))
+        ];
+
+        // Build a lookup for course title by courseId (for API courses)
+        const courseIdToTitle = {};
+        allCourses.forEach(c => { courseIdToTitle[c.id] = c.title; });
+
+        // Group videos by course title (works for both API and sidebar courses)
+        const courseMap = {};
+        
+        const getCourseTitleFromVideo = (v) => {
+          // For sidebar courses, courseId is like "sidebar-Reports"
+          // For API courses, courseId is the actual ID
+          if (v.courseId && v.courseId.startsWith("sidebar-")) {
+            return v.courseId.replace("sidebar-", "");
+          }
+          // Fallback: use course field or lookup by courseId
+          return v.course || courseIdToTitle[v.courseId] || "";
+        };
+
+        releasedVideos.forEach((v) => {
+          const courseTitle = getCourseTitleFromVideo(v);
+          if (!courseTitle) return;
+          if (!courseMap[courseTitle]) {
+            courseMap[courseTitle] = { released: [], scheduled: [] };
+          }
+          courseMap[courseTitle].released.push(v);
+        });
+        
+        scheduledVideos.forEach((v) => {
+          const courseTitle = getCourseTitleFromVideo(v);
+          if (!courseTitle) return;
+          if (!courseMap[courseTitle]) {
+            courseMap[courseTitle] = { released: [], scheduled: [] };
+          }
+          courseMap[courseTitle].scheduled.push(v);
+        });
+
+        // Build course list from merged courses + video data
+        const courseList = mergedCourses.map((c) => {
+          const cm = courseMap[c.title] || { released: [], scheduled: [] };
+          const completedIds = new Set(
+            completedVideos
+              .filter((item) => {
+                const itemCourseTitle = getCourseTitleFromVideo({ courseId: item.courseId, course: item.course });
+                return itemCourseTitle === c.title;
+              })
+              .map((item) => item.videoId)
+          );
+
+          const releasedCount = cm.released.length;
+          const scheduledCount = cm.scheduled.length;
+          const completedCount = cm.released.filter((v) => completedIds.has(v.id)).length;
+          const totalCount = releasedCount;
+
+          const percentage =
+            totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+          return {
+            id: c.id,
+            title: c.title,
+            description: c.description || "",
+            color: COURSE_COLORS[c.title] || "#0757c8",
+            icon: COURSE_ICONS[c.title] || "▣",
+            releasedCount,
+            scheduledCount,
+            completedCount,
+            totalCount,
+            percentage,
+            nextRelease: cm.scheduled.length > 0
+              ? Math.min(...cm.scheduled.map((s) => new Date(s.releaseDate).getTime()))
+              : null,
+          };
+        });
+
+        // Running courses: at least 1 released video
+        const running = courseList.filter((c) => c.releasedCount > 0);
+
+        // Upcoming lessons grouped by course with lesson numbers
+        const upcomingLessonsByCourse = {};
+        scheduledVideos.forEach((v) => {
+          const courseTitle = getCourseTitleFromVideo(v);
+          if (!courseTitle) return;
+          
+          // Find the merged course for this title
+          const course = mergedCourses.find(c => c.title === courseTitle);
+          if (!course) return;
+
+          if (!upcomingLessonsByCourse[course.id]) {
+            upcomingLessonsByCourse[course.id] = {
+              courseId: course.id,
+              courseTitle: course.title,
+              courseDescription: course.description || "",
+              color: COURSE_COLORS[course.title] || "#0757c8",
+              lessons: [],
+            };
+          }
+          
+          // Extract lesson number from lesson field (e.g., "Lesson 1" -> 1)
+          let lessonNum = 1;
+          if (v.lesson) {
+            const match = v.lesson.match(/(\d+)/);
+            if (match) lessonNum = parseInt(match[1], 10);
+          }
+          
+          upcomingLessonsByCourse[course.id].lessons.push({
+            title: v.title,
+            lesson: v.lesson || `Lesson ${lessonNum}`,
+            lessonNum,
+            releaseDate: v.releaseDate,
+            color: COURSE_COLORS[course.title] || "#0757c8",
+          });
+        });
+
+        // Sort lessons by lesson number
+        Object.values(upcomingLessonsByCourse).forEach(course => {
+          course.lessons.sort((a, b) => a.lessonNum - b.lessonNum);
+        });
+
+        if (mounted) {
+          setCourses(courseList);
+          setRunningCourses(running);
+
+          // Progress for display cards
+          const progressData = {};
+          courseList.forEach((c) => {
+            progressData[c.title] = {
+              percentage: c.percentage,
+              completedCount: c.completedCount,
+              totalCount: c.totalCount,
+            };
+          });
+          setCourseProgress(progressData);
+          setLoadingProgress(false);
+        }
+      } catch (error) {
+        console.error("Unable to load dashboard data:", error);
+        if (mounted) {
+          setLoadingProgress(false);
+        }
+      }
+    };
+
+    loadDashboardData();
+
+    const handleProgressUpdate = () => {
+      loadDashboardData();
+    };
+
+    window.addEventListener("trainingProgressUpdated", handleProgressUpdate);
+
+    return () => {
+      mounted = false;
+      window.removeEventListener("trainingProgressUpdated", handleProgressUpdate);
+    };
+  }, [username]);
+
+  // Default courses to show if no running courses (matching reference UI exactly)
+  const defaultRunningCourses = [
+    { title: "Front Office", description: "Reservation and guest management", color: "#0757c8", icon: "▣", percentage: 0, completedCount: 0, totalCount: 0 },
+    { title: "Point of Sale", description: "Billing and sales operations", color: "#f45135", icon: "▤", percentage: 0, completedCount: 0, totalCount: 0 },
+    { title: "Inventory", description: "Stock and GRN management", color: "#ef4444", icon: "▦", percentage: 0, completedCount: 0, totalCount: 0 },
+    { title: "Finance", description: "Vouchers and financial reports", color: "#06b6d4", icon: "▧", percentage: 0, completedCount: 0, totalCount: 0 },
+  ];
+
+  // Default course navigation if no courses (matching reference UI exactly - middle column)
+  const defaultCourseNavigation = [
+    { title: "Front Office", description: "Reservation, Check-in and Check-out", color: "#0757c8", icon: "▣" },
+    { title: "Point of Sale", description: "Billing and sales operations", color: "#f45135", icon: "▤" },
+    { title: "Inventory", description: "Stock and store management", color: "#ef4444", icon: "▦" },
+    { title: "Finance", description: "Accounting and transactions", color: "#06b6d4", icon: "▧" },
+    { title: "General Setup", description: "System configuration", color: "#8b5cf6", icon: "⚙" },
+  ];
+
+  // Default notifications if none (matching reference UI exactly - right column)
+  const defaultNotifications = [
+    { time: "10:10", message: "Reservation video is still pending", color: "#0757c8" },
+    { time: "12:10", message: "Reports training video will be launched soon", color: "#f45135" },
+    { time: "01:10", message: "Additional videos to enhance your learning", color: "#ef4444" },
+  ];
 
   return (
     <main className="dashboard">
@@ -229,31 +299,23 @@ useEffect(() => {
       {/* Current Running Courses */}
       <section className="courses-section">
 
-        <div className="section-heading">
+<div className="section-heading">
           <h2>Current Running Courses</h2>
-
-          <button
-            type="button"
-            className="view-all"
-            onClick={() => openCourse("Front Office")}
-          >
-            View All
-          </button>
         </div>
 
-        <div className="course-grid">
-
-          {courses.map((course) => {
+        <div className="course-grid-wrapper">
+          <div className="course-grid">
+            {(runningCourses.length > 0 ? runningCourses : defaultRunningCourses).map((course) => {
             const progress = courseProgress[course.title] || {
-              percentage: 0,
-              completedCount: 0,
-              totalCount: 0,
+              percentage: course.percentage || 0,
+              completedCount: course.completedCount || 0,
+              totalCount: course.totalCount || 0,
             };
 
             return (
               <article
                 className="course-card"
-                key={course.title}
+                key={course.id || course.title}
                 onClick={() => openCourse(course.title)}
                 style={{ cursor: "pointer" }}
               >
@@ -298,104 +360,73 @@ useEffect(() => {
           })}
 
         </div>
-      </section>
+      </div>
+    </section>
 
-      {/* Dashboard Bottom Sections */}
+      {/* Dashboard Bottom Sections - 3 columns */}
       <section className="dashboard-bottom">
 
-        {/* Upcoming Lessons */}
+        {/* Upcoming Lessons - Left Column */}
         <div className="dashboard-panel upcoming-panel">
-
-          <div className="section-heading">
-            <h2>Upcoming Lessons</h2>
-
-            <button
-              type="button"
-              className="view-all"
-              onClick={() => openCourse("General Setup")}
-            >
-              View All
-            </button>
-          </div>
-
-          {upcoming.map((lesson, index) => (
-            <article className="lesson-card" key={lesson.title}>
-
-              <div className={`lesson-top lesson-color-${index + 1}`} />
-
-              <div className="lesson-content">
-                <h3>{lesson.title}</h3>
-
-                <p>{lesson.time}</p>
-
-                <span className="lesson-number">
-                  Lesson {index + 1}
-                </span>
-              </div>
-
-            </article>
-          ))}
-
+          <UpcomingLessonsSection maxDisplay={6} />
         </div>
 
-        {/* Course List */}
+{/* Course Navigation - Middle Column */}
         <div className="dashboard-panel course-panel">
+          <div className="course-section">
+            <div className="section-header">
+              <h3>Course</h3>
+              <span className="course-count">
+                {(courses.length > 0 ? courses : defaultCourseNavigation).length} Courses
+              </span>
+            </div>
 
-          <div className="section-heading">
-            <h2>Course</h2>
+            <div className="course-scroll">
+              {(courses.length > 0 ? courses : defaultCourseNavigation).map((course, index) => (
+                <article
+                  className="course-list-item"
+                  key={course.id || course.title}
+                  onClick={() => openCourse(course.title)}
+                  style={{ cursor: "pointer" }}
+                >
+                  <div className="course-icon">
+                    {course.icon}
+                  </div>
+                  <div className="course-list-text">
+                    <h3>{course.title}</h3>
+                    <p>{course.description || "No description"}</p>
+                  </div>
+                  <span className="course-arrow">›</span>
+</article>
+              ))}
+
+            </div>
+
+            <div className="scroll-hint">
+              <span>↓</span> Scroll to explore more courses
+            </div>
           </div>
-
-          <div className="course-list">
-
-            {courseList.map((course, index) => (
-              <article
-                className="course-list-item"
-                key={course.title}
-                onClick={() => openCourse(course.title)}
-                style={{ cursor: "pointer" }}
-              >
-
-                <div className={`course-icon course-icon-${index + 1}`}>
-                  {course.icon}
-                </div>
-
-                <div className="course-list-text">
-                  <h3>{course.title}</h3>
-                  <p>{course.detail}</p>
-                </div>
-
-                <span className="course-arrow">›</span>
-
-              </article>
-            ))}
-
-          </div>
-
         </div>
 
-        {/* Recent Notifications */}
+      {/* Recent Notifications - Right Column */}
         <div className="dashboard-panel notification-panel">
-
           <div className="section-heading">
             <h2>Recent Notifications</h2>
           </div>
 
-          {notifications.map((notification) => (
-            <article
-              className="notification-item"
-              key={notification.time}
-            >
+          {defaultNotifications.map((notif, index) => (
+            <article className="notification-item" key={index}>
 
-              <strong>{notification.time}</strong>
+              <strong>{notif.time}</strong>
 
               <div
                 className="notification-indicator"
                 style={{
-                  backgroundColor: notification.color,
+                  backgroundColor: notif.color,
                 }}
               />
 
-              <p>{notification.text}</p>
+              <p>{notif.message}</p>
 
             </article>
           ))}

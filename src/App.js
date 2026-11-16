@@ -10,16 +10,19 @@ import {
 import NavBar from "./Components/NavBar/NavBar";
 import SlideBar from "./Components/SlideBar/SlideBar";
 import Dashboard from "./Components/Dashboard/Dashboard";
+import AllCourses from "./Components/Dashboard/AllCourses";
 import Admin from "./Components/Admin/Admin";
 import SupportIssues from "./Components/Admin/SupportIssues";
 import NewSupportIssue from "./Components/Admin/NewSupportIssue";
 import CourseDetails from "./Components/Training/CourseDetails";
+import UpcomingLessonDetail from "./Components/Dashboard/UpcomingLessonDetail";
 import Login from "./Components/Login/Login";
 
 import "./App.css";
 
 const LOGIN_STORAGE_KEY = "sarvanam_logged_in_user";
 const ROLE_STORAGE_KEY = "sarvanam_logged_in_role";
+const TOKEN_STORAGE_KEY = "sarvanam_token";
 
 // Main Dashboard Layout
 function MainLayout({ username, role, onLogout }) {
@@ -113,6 +116,9 @@ function App() {
   const handleLogin = (user) => {
     localStorage.setItem(LOGIN_STORAGE_KEY, user.username);
     localStorage.setItem(ROLE_STORAGE_KEY, user.role);
+    if (user.token) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, user.token);
+    }
 
     setLoggedInUser(user.username);
     setLoggedInRole(user.role);
@@ -121,15 +127,16 @@ function App() {
   const handleLogout = () => {
     localStorage.removeItem(LOGIN_STORAGE_KEY);
     localStorage.removeItem(ROLE_STORAGE_KEY);
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
 
     setLoggedInUser(null);
     setLoggedInRole(null);
   };
 
-  const isAdmin = loggedInRole === "Admin";
+  const isAdmin = loggedInRole === "ADMIN";
 
   const canAccessTrainingManagement =
-    isAdmin || loggedInRole === "Trainer";
+    isAdmin || loggedInRole === "TRAINER";
 
   return (
     <BrowserRouter>
@@ -171,6 +178,50 @@ function App() {
                 username={loggedInUser}
                 onLogout={handleLogout}
               />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        {/* Upcoming Lesson Detail */}
+        <Route
+          path="/lesson/:lessonId"
+          element={
+            loggedInUser ? (
+              <UpcomingLessonDetail />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        {/* All Courses - View All */}
+        <Route
+          path="/courses"
+          element={
+            loggedInUser ? (
+              <AllCourses filter="all" />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/courses/running"
+          element={
+            loggedInUser ? (
+              <AllCourses filter="running" />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/courses/upcoming"
+          element={
+            loggedInUser ? (
+              <AllCourses filter="upcoming" />
             ) : (
               <Navigate to="/login" replace />
             )

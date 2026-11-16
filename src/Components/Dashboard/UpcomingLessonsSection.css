@@ -1,0 +1,227 @@
+.upcoming-section {
+  width: 100%;
+  max-width: 550px;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+.upcoming-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.upcoming-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #17375e;
+}
+
+.lesson-count {
+  padding: 5px 11px;
+  border-radius: 20px;
+  background: #e8f1ff;
+  color: #0866d6;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.upcoming-scroll {
+  height: 365px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 3px 5px 5px 0;
+  scroll-behavior: smooth;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.upcoming-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.lesson-card {
+  flex: 0 0 86px;
+  min-height: 86px;
+  background: #ffffff;
+  border: 1px solid #e9eef6;
+  border-top: 4px solid var(--lesson-color, #0866d6);
+  border-radius: 9px;
+  padding: 12px 14px;
+  box-shadow: 0 3px 10px rgba(30, 60, 100, 0.04);
+  scroll-snap-align: start;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.lesson-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(30, 60, 100, 0.12);
+  background: #fbfdff;
+}
+
+.lesson-card:active {
+  transform: translateY(-1px);
+}
+
+.lesson-card.skeleton {
+  pointer-events: none;
+}
+
+.lesson-card h4 {
+  margin: 0 0 7px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #17375e;
+}
+
+.lesson-card p {
+  margin: 0 0 9px;
+  font-size: 11px;
+  color: #71839c;
+}
+
+.lesson-card span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #0866d6;
+}
+
+/* Skeleton loading styles */
+.lesson-card.skeleton .skeleton-title {
+  height: 13px;
+  width: 60%;
+  background: linear-gradient(90deg, #e9eef6 25%, #f1f5fb 50%, #e9eef6 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: 4px;
+  margin-bottom: 7px;
+}
+
+.lesson-card.skeleton .skeleton-desc {
+  height: 11px;
+  width: 80%;
+  background: linear-gradient(90deg, #e9eef6 25%, #f1f5fb 50%, #e9eef6 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: 4px;
+  margin-bottom: 9px;
+}
+
+.lesson-card.skeleton .skeleton-lesson {
+  height: 11px;
+  width: 40%;
+  background: linear-gradient(90deg, #e9eef6 25%, #f1f5fb 50%, #e9eef6 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: 4px;
+}
+
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.scroll-indicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding-top: 9px;
+  color: #8b9bb0;
+  font-size: 11px;
+  transition: opacity 0.3s ease;
+}
+
+.scroll-indicator .arrow {
+  animation: arrowMove 1.2s infinite;
+}
+
+@keyframes arrowMove {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.lessons-empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: #94a3b8;
+}
+
+.lessons-empty svg {
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.lessons-empty h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.lessons-empty p {
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
+.lessons-empty.error {
+  color: #ef4444;
+}
+
+.lessons-empty.error h3 {
+  color: #dc2626;
+}
+
+.lessons-empty button {
+  background: #0757c8;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .upcoming-section {
+    max-width: 100%;
+  }
+  
+  .upcoming-scroll {
+    height: 365px;
+  }
+  
+  .lesson-card {
+    flex: 0 0 80px;
+    min-height: 80px;
+    padding: 10px 12px;
+  }
+  
+  .lesson-card h4 {
+    font-size: 12px;
+  }
+  
+  .lesson-card p {
+    font-size: 10px;
+  }
+  
+  .lesson-card span {
+    font-size: 10px;
+  }
+}
