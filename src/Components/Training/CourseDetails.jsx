@@ -141,6 +141,7 @@ function CourseDetails() {
             (video) =>
               video.isPublished &&
               video.videoUrl &&
+              video.hidden !== true &&
               (!video.releaseDate || new Date(video.releaseDate) <= new Date()) &&
               (video.courseId === courseId ||
                 video.courseId === sidebarCourseId ||

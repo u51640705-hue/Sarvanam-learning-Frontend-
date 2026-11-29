@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { api } from "../../Utils/api";
-import { getSidebarCourses } from "../../Utils/courseLessons";
 import UpcomingLessonsSection from "./UpcomingLessonsSection";
 
 import "./Dashboard.css";
@@ -35,19 +34,21 @@ function Dashboard() {
 
         const now = new Date();
 
-        // Filter published + released videos for learners
+        // Filter published + released videos for learners (exclude hidden)
         const releasedVideos = allVideos.filter(
           (v) =>
             v.isPublished &&
             v.videoUrl &&
+            v.hidden !== true &&
             (!v.releaseDate || new Date(v.releaseDate) <= now)
         );
 
-        // Upcoming (scheduled) videos
+        // Upcoming (scheduled) videos (exclude hidden)
         const scheduledVideos = allVideos.filter(
           (v) =>
             v.isPublished &&
             v.videoUrl &&
+            v.hidden !== true &&
             v.releaseDate &&
             new Date(v.releaseDate) > now
         );
@@ -85,27 +86,11 @@ function Dashboard() {
           "Maintainance": "▤",
         };
 
-        // Create merged course list: API courses + sidebar courses not in API
-        const sidebarCourses = getSidebarCourses();
-        const apiCourseTitles = new Set(allCourses.map(c => c.title));
-        
-        const mergedCourses = [
-          ...allCourses,
-          ...sidebarCourses
-            .filter(title => !apiCourseTitles.has(title))
-            .map(title => ({
-              id: `sidebar-${title}`,
-              title,
-              description: "",
-              isSidebar: true
-            }))
-        ];
-
         // Build a lookup for course title by courseId (for API courses)
         const courseIdToTitle = {};
         allCourses.forEach(c => { courseIdToTitle[c.id] = c.title; });
 
-        // Group videos by course title (works for both API and sidebar courses)
+        // Group videos by course title
         const courseMap = {};
         
         const getCourseTitleFromVideo = (v) => {
@@ -136,8 +121,8 @@ function Dashboard() {
           courseMap[courseTitle].scheduled.push(v);
         });
 
-        // Build course list from merged courses + video data
-        const courseList = mergedCourses.map((c) => {
+        // Build course list from API courses only
+        const courseList = allCourses.map((c) => {
           const cm = courseMap[c.title] || { released: [], scheduled: [] };
           const completedIds = new Set(
             completedVideos
@@ -182,8 +167,8 @@ function Dashboard() {
           const courseTitle = getCourseTitleFromVideo(v);
           if (!courseTitle) return;
           
-          // Find the merged course for this title
-          const course = mergedCourses.find(c => c.title === courseTitle);
+          // Find the API course for this title
+          const course = allCourses.find(c => c.title === courseTitle);
           if (!course) return;
 
           if (!upcomingLessonsByCourse[course.id]) {

@@ -15,7 +15,7 @@ function Admin({ role = "Learner", username = "admin" }) {
   const isAdmin = role === "ADMIN";
   const canManageTraining = isAdmin || role === "TRAINER";
 
-  if (activeSection === "support-issues" && isAdmin) {
+  if (activeSection === "support-issues" && canManageTraining) {
     return <SupportIssues onBack={() => setActiveSection("")} />;
   }
 
@@ -68,7 +68,7 @@ function Admin({ role = "Learner", username = "admin" }) {
       </p>
 
       <div className="admin-grid">
-        {isAdmin && (
+        {canManageTraining && (
           <button
             type="button"
             className="admin-section-card"

@@ -37,6 +37,8 @@ function TrainingVideos({ onBack }) {
     const [isPublished, setIsPublished] = useState(true);
     const [isScheduled, setIsScheduled] = useState(false);
     const [releaseDate, setReleaseDate] = useState("");
+    const [hidden, setHidden] = useState(false);
+    const [showHidden, setShowHidden] = useState(false);
 
     const [videoFile, setVideoFile] = useState(null);
     const [thumbnailFile, setThumbnailFile] = useState(null);
@@ -146,6 +148,7 @@ function TrainingVideos({ onBack }) {
         setIsPublished(true);
         setIsScheduled(false);
         setReleaseDate("");
+        setShowHidden(false);
         setEditingId(null);
         setUploadProgress(0);
         setMessage("");
@@ -298,6 +301,7 @@ function TrainingVideos({ onBack }) {
                 videoUrl: finalVideoUrl || existingVideo?.videoUrl,
                 thumbnailUrl: finalThumbnailUrl || existingVideo?.thumbnailUrl,
                 isPublished,
+                hidden: showHidden,
                 releaseDate: isScheduled && releaseDate ? new Date(releaseDate).toISOString() : null,
             };
 
@@ -335,6 +339,7 @@ function TrainingVideos({ onBack }) {
         setVideoFile(null);
         setThumbnailFile(null);
         setIsPublished(video.isPublished ?? false);
+        setShowHidden(video.hidden ?? false);
 
         // Set course from video data
         const courseTitle = video.courseTitle || video.course || "";
@@ -729,6 +734,20 @@ function TrainingVideos({ onBack }) {
                         </label>
                     </div>
 
+                    <div className="training-form-group full-width">
+                        <label className="training-publish-option">
+                            <input
+                                type="checkbox"
+                                checked={showHidden}
+                                onChange={(event) =>
+                                    setShowHidden(event.target.checked)
+                                }
+                                disabled={uploading}
+                            />
+                            <span>Hide this video (learners cannot see it)</span>
+                        </label>
+                    </div>
+
                     {isScheduled && (
                         <div className="training-form-group full-width">
                             <label>Release Date & Time *</label>
@@ -815,6 +834,15 @@ function TrainingVideos({ onBack }) {
                                         <span className={`training-status ${status}`}>
                                             {getStatusText(video)}
                                         </span>
+                                        {video.hidden && (
+                                            <span className="training-hidden-badge">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                                    <line x1="1" y1="1" x2="23" y2="23" />
+                                                </svg>
+                                                Hidden
+                                            </span>
+                                        )}
                                         {video.releaseDate && (
                                             <span className="training-release-date">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

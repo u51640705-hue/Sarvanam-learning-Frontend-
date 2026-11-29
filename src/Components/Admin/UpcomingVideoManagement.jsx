@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { api, API_BASE_URL } from "../../Utils/api";
-import { getLessonsForCourse, getSidebarCourses } from "../../Utils/courseLessons";
+import { getSidebarCourses } from "../../Utils/courseLessons";
 
 import "./UpcomingVideoManagement.css";
 
@@ -26,15 +26,19 @@ function UpcomingVideoManagement({ onBack }) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [course, setCourse] = useState("");
-    const [lesson, setLesson] = useState(""); // Now stores lesson title, not number
+    const [lessonId, setLessonId] = useState(""); // Stores lesson ObjectId from backend
+    const [lesson, setLesson] = useState(""); // Stores lesson title for display
     const [videoUrl, setVideoUrl] = useState("");
     const [thumbnailUrl, setThumbnailUrl] = useState("");
     const [isPublished, setIsPublished] = useState(true);
     const [isScheduled, setIsScheduled] = useState(true); // Default to true for upcoming
     const [releaseDate, setReleaseDate] = useState("");
+    const [hidden, Hidden] = useState(false);
 
-    // Derived: lessons for selected course
-    const lessons = course ? getLessonsForCourse(course) : [];
+    // Dynamic lessons state
+    const [lessons, setLessons] = useState([]);
+    const [lessonsLoading, setLessonsLoading] = useState(false);
+    const [lessonsError, setLessonsError] = useState("");
 
     const [videoFile, setVideoFile] = useState(null);
     const [thumbnailFile, setThumbnailFile] = useState(null);
@@ -49,8 +53,41 @@ function UpcomingVideoManagement({ onBack }) {
 
     // Filter to only upcoming (scheduled) videos
     const upcomingVideos = videos.filter(
-        (v) => v.isPublished && v.videoUrl && v.releaseDate && new Date(v.releaseDate) > now
+        (v) => v.isPublished && v.videoUrl && v.releaseDate && v.hidden !== true && new Date(v.releaseDate) > now
     );
+
+    const getCourseId = useCallback((courseTitle) => {
+        // Prefer API course (non-sidebar) over sidebar course when both exist
+        const apiCourse = courses.find(c => c.title === courseTitle && !c.isSidebar);
+        if (apiCourse) return apiCourse.id;
+
+        const sidebarCourse = courses.find(c => c.title === courseTitle && c.isSidebar);
+        if (sidebarCourse) return sidebarCourse.id;
+
+        return "";
+    }, [courses]);
+
+    // Fetch lessons from backend API for the selected course
+    const fetchLessons = useCallback(async (courseId) => {
+        if (!courseId || courseId.startsWith("sidebar-")) {
+            setLessons([]);
+            setLessonsError("");
+            return;
+        }
+
+        setLessonsLoading(true);
+        setLessonsError("");
+        try {
+            const data = await api.getLessonsByCourse(courseId);
+            setLessons(data || []);
+        } catch (err) {
+            console.error("Failed to load lessons:", err);
+            setLessons([]);
+            setLessonsError(err.message || "Failed to load lessons.");
+        } finally {
+            setLessonsLoading(false);
+        }
+    }, []);
 
     const loadData = useCallback(async () => {
         try {
@@ -63,15 +100,15 @@ function UpcomingVideoManagement({ onBack }) {
 
             // Combine sidebar courses with API courses
             const sidebarCourses = getSidebarCourses();
-            
+
             const mergedCourses = [
                 ...coursesData.map(c => ({ ...c, isSidebar: false })),
                 ...sidebarCourses
                     .filter(title => !coursesData.some(c => c.title === title))
-                    .map(title => ({ 
-                        id: `sidebar-${title}`, 
+                    .map(title => ({
+                        id: `sidebar-${title}`,
                         title,
-                        isSidebar: true 
+                        isSidebar: true
                     }))
             ];
 
@@ -80,31 +117,53 @@ function UpcomingVideoManagement({ onBack }) {
             if (mergedCourses.length > 0 && !course) {
                 const firstCourseTitle = mergedCourses[0].title;
                 setCourse(firstCourseTitle);
-                const firstLessons = getLessonsForCourse(firstCourseTitle);
-                if (firstLessons.length > 0) {
-                    setLesson(firstLessons[0]);
-                }
             }
         } catch (error) {
             console.error("Error loading data:", error);
             setMessage("Unable to load training videos or courses.");
         }
-    }, [course]);
+    }, []);
 
     useEffect(() => {
         loadData();
     }, [loadData]);
 
+    // Fetch lessons when course changes
+    useEffect(() => {
+        if (!course) {
+            setLessons([]);
+            setLessonId("");
+            setLessonsError("");
+            return;
+        }
+
+        const courseId = getCourseId(course);
+        if (!courseId || courseId.startsWith("sidebar-")) {
+            setLessons([]);
+            setLessonId("");
+            setLessonsError("");
+            return;
+        }
+
+        fetchLessons(courseId);
+    }, [course, getCourseId, fetchLessons]);
+
     const resetForm = () => {
         setTitle("");
         setDescription("");
         if (courses.length > 0) {
-            setCourse(courses[0].title);
-            const firstLessons = getLessonsForCourse(courses[0].title);
-            if (firstLessons.length > 0) {
-                setLesson(firstLessons[0]);
+            const firstCourse = courses[0];
+            setCourse(firstCourse.title);
+            const firstCourseId = getCourseId(firstCourse.title);
+            if (firstCourseId && !firstCourseId.startsWith("sidebar-")) {
+                fetchLessons(firstCourseId);
+            } else {
+                setLessons([]);
+                setLessonsError("");
             }
         }
+        setLessonId("");
+        setLesson("");
         setVideoUrl("");
         setThumbnailUrl("");
         setVideoFile(null);
@@ -119,23 +178,15 @@ function UpcomingVideoManagement({ onBack }) {
 
     const handleCourseChange = (value) => {
         setCourse(value);
-        const newLessons = getLessonsForCourse(value);
-        if (newLessons.length > 0) {
-            setLesson(newLessons[0]);
+        setLessonId("");
+        setLesson("");
+        setLessonsError("");
+        const courseId = getCourseId(value);
+        if (courseId && !courseId.startsWith("sidebar-")) {
+            fetchLessons(courseId);
         } else {
-            setLesson("");
+            setLessons([]);
         }
-    };
-
-    const getCourseId = (courseTitle) => {
-        // Prefer API course (non-sidebar) over sidebar course when both exist
-        const apiCourse = courses.find(c => c.title === courseTitle && !c.isSidebar);
-        if (apiCourse) return apiCourse.id;
-        
-        const sidebarCourse = courses.find(c => c.title === courseTitle && c.isSidebar);
-        if (sidebarCourse) return sidebarCourse.id;
-        
-        return "";
     };
 
     const handleVideoFileChange = (event) => {
@@ -221,6 +272,11 @@ function UpcomingVideoManagement({ onBack }) {
             return;
         }
 
+        if (!lessonId) {
+            setMessage("Please select a valid lesson.");
+            return;
+        }
+
         if (isScheduled && !releaseDate) {
             setMessage("Please select a release date for scheduled video.");
             return;
@@ -261,7 +317,8 @@ function UpcomingVideoManagement({ onBack }) {
                 title: title.trim(),
                 description: description.trim(),
                 courseId: getCourseId(course),
-                lesson: lesson, // Already in "Lesson N" format
+                lessonId: lessonId,
+                lesson: lesson,
                 videoUrl: finalVideoUrl || existingVideo?.videoUrl,
                 thumbnailUrl: finalThumbnailUrl || existingVideo?.thumbnailUrl,
                 isPublished,
@@ -297,23 +354,33 @@ function UpcomingVideoManagement({ onBack }) {
         setEditingId(video.id);
         setTitle(video.title || "");
         setDescription(video.description || "");
-        
-        let lessonNum = 1;
-        if (video.lesson) {
-            const match = video.lesson.match(/(\d+)/);
-            if (match) lessonNum = parseInt(match[1], 10);
-        }
-        setLesson(lessonNum);
-        
+
         setVideoUrl(video.videoUrl || "");
         setThumbnailUrl(video.thumbnailUrl || "");
         setVideoFile(null);
         setThumbnailFile(null);
         setIsPublished(video.isPublished ?? false);
 
+        // Set course from video data
         const courseTitle = video.course || (video.courseId ? courses.find(c => c.id === video.courseId)?.title : "");
         if (courseTitle) {
             setCourse(courseTitle);
+        }
+
+        // Resolve lessonId from video data
+        const isValidObjectId = (id) => id && /^[0-9a-fA-F]{24}$/.test(id);
+        if (isValidObjectId(video.lessonId)) {
+            setLessonId(video.lessonId);
+        } else if (video.lesson) {
+            // Match by title from loaded lessons
+            const matched = lessons.find(l => l.title === video.lesson);
+            if (matched) {
+                setLessonId(matched.id);
+            }
+            setLesson(video.lesson);
+        } else {
+            setLessonId("");
+            setLesson("");
         }
 
         if (video.releaseDate) {
@@ -458,16 +525,33 @@ function UpcomingVideoManagement({ onBack }) {
 
                         <div className="upcoming-form-group">
                             <label>Lesson *</label>
-                            {lessons.length > 0 ? (
+                            {lessonsLoading ? (
+                                <select disabled>
+                                    <option>Loading lessons...</option>
+                                </select>
+                            ) : lessonsError ? (
+                                <div className="lessons-error-message">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="12" y1="8" x2="12" y2="12" />
+                                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                                    </svg>
+                                    {lessonsError}
+                                </div>
+                            ) : lessons.length > 0 ? (
                                 <select
                                     value={lesson}
-                                    onChange={(event) => setLesson(event.target.value)}
+                                    onChange={(event) => {
+                                        const selected = lessons.find(l => l.title === event.target.value);
+                                        setLesson(event.target.value);
+                                        setLessonId(selected?.id || "");
+                                    }}
                                     disabled={uploading}
                                 >
                                     <option value="">Select Lesson</option>
-                                    {lessons.map((lessonTitle) => (
-                                        <option key={lessonTitle} value={lessonTitle}>
-                                            {lessonTitle}
+                                    {lessons.map((l) => (
+                                        <option key={l.id} value={l.title}>
+                                            {l.title}
                                         </option>
                                     ))}
                                 </select>

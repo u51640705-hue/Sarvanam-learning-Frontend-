@@ -140,6 +140,34 @@ export const api = {
   getLessonsByCourse: (courseId) => request(`/admin/courses/${courseId}/lessons`),
 
   getCompletedVideos: (username) => request(`/training-videos/completed?username=${encodeURIComponent(username)}`),
+
+  getSupportIssues: (params = {}) =>
+    request(`/support-issues${new URLSearchParams(params).toString() ? "?" + new URLSearchParams(params).toString() : ""}`),
+
+  getSupportIssue: (id) => request(`/support-issues/${id}`),
+
+  createSupportIssue: (data) =>
+    request("/support-issues", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  createSupportIssuesBatch: (issues) =>
+    request("/support-issues/batch", {
+      method: "POST",
+      body: JSON.stringify({ issues }),
+    }),
+
+  updateSupportIssue: (id, data) =>
+    request(`/support-issues/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  deleteSupportIssue: (id) =>
+    request(`/support-issues/${id}`, {
+      method: "DELETE",
+    }),
 };
 
 export default api;

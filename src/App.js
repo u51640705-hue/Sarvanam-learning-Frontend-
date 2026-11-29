@@ -252,7 +252,7 @@ function App() {
           element={
             !loggedInUser ? (
               <Navigate to="/login" replace />
-            ) : isAdmin ? (
+            ) : canAccessTrainingManagement ? (
               <SupportIssuesLayout
                 username={loggedInUser}
                 onLogout={handleLogout}
@@ -269,7 +269,41 @@ function App() {
           element={
             !loggedInUser ? (
               <Navigate to="/login" replace />
-            ) : isAdmin ? (
+            ) : canAccessTrainingManagement ? (
+              <NewIssueLayout
+                username={loggedInUser}
+                onLogout={handleLogout}
+              />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* Trainer Support Issues */}
+        <Route
+          path="/trainer/support-issues"
+          element={
+            !loggedInUser ? (
+              <Navigate to="/login" replace />
+            ) : canAccessTrainingManagement ? (
+              <SupportIssuesLayout
+                username={loggedInUser}
+                onLogout={handleLogout}
+              />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* Trainer New Support Issue */}
+        <Route
+          path="/trainer/new-issue"
+          element={
+            !loggedInUser ? (
+              <Navigate to="/login" replace />
+            ) : canAccessTrainingManagement ? (
               <NewIssueLayout
                 username={loggedInUser}
                 onLogout={handleLogout}

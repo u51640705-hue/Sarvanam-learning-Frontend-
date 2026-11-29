@@ -15,12 +15,13 @@ function useUpcomingLessons() {
       const allVideos = await api.getTrainingVideos();
       const now = new Date();
       
-      // Filter: published, has videoUrl, future releaseDate
+      // Filter: published, has videoUrl, future releaseDate, NOT hidden
       const upcomingVideos = allVideos.filter(
         (v) =>
           v.isPublished &&
           v.videoUrl &&
           v.releaseDate &&
+          v.hidden !== true &&
           new Date(v.releaseDate) > now
       );
       
