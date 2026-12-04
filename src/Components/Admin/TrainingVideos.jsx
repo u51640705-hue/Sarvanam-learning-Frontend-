@@ -37,7 +37,6 @@ function TrainingVideos({ onBack }) {
     const [isPublished, setIsPublished] = useState(true);
     const [isScheduled, setIsScheduled] = useState(false);
     const [releaseDate, setReleaseDate] = useState("");
-    const [hidden, setHidden] = useState(false);
     const [showHidden, setShowHidden] = useState(false);
 
     const [videoFile, setVideoFile] = useState(null);

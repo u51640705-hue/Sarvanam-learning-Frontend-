@@ -33,7 +33,6 @@ function UpcomingVideoManagement({ onBack }) {
     const [isPublished, setIsPublished] = useState(true);
     const [isScheduled, setIsScheduled] = useState(true); // Default to true for upcoming
     const [releaseDate, setReleaseDate] = useState("");
-    const [hidden, Hidden] = useState(false);
 
     // Dynamic lessons state
     const [lessons, setLessons] = useState([]);
@@ -122,7 +121,7 @@ function UpcomingVideoManagement({ onBack }) {
             console.error("Error loading data:", error);
             setMessage("Unable to load training videos or courses.");
         }
-    }, []);
+    }, [course]);
 
     useEffect(() => {
         loadData();
