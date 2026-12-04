@@ -1,6 +1,6 @@
 
 const API_BASE_URL =
-  process.env.REACT_APP_API_URL || "http://localhost:5000/api";
+  process.env.REACT_APP_API_URL || "https://sarvanam-learning-backend-production.up.railway.app/api";
 
 function getToken() {
   if (typeof localStorage === "undefined") return null;
