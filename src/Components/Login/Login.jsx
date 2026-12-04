@@ -38,7 +38,7 @@ function Login({ onLogin }) {
       <div className="login-wrapper">
         <div className="login-left">
           <img
-            src="/sarvanamlogo.png"
+            src="/Sarvanamlogo.png"
             alt="Sarvanam Logo"
             className="login-logo"
           />
