@@ -92,3 +92,51 @@
   border-radius: 6px;
   cursor: pointer;
 }
+
+/* Tablet: shrink search and spacing */
+@media (max-width: 768px) {
+  .nav-bar ul {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .nav-left {
+    gap: 12px;
+  }
+
+  .nav-bar .logo a {
+    font-size: 17px;
+  }
+
+  .nav-bar .search-box input {
+    width: 160px;
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .nav-bar .user-area {
+    gap: 8px;
+  }
+
+  .navbar-username {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Phone: hide search, keep logo + user actions */
+@media (max-width: 480px) {
+  .nav-bar .search-box {
+    display: none;
+  }
+
+  .nav-bar .logo a {
+    font-size: 16px;
+  }
+
+  .navbar-username {
+    display: none;
+  }
+}

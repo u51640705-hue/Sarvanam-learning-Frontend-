@@ -5,7 +5,7 @@ import { api } from "../../Utils/api";
 
 import "./SlideBar.css";
 
-function SlideBar({ role = "Learner" }) {
+function SlideBar({ role = "Learner", isOpen = false, onClose }) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -42,6 +42,8 @@ function SlideBar({ role = "Learner" }) {
         navigate(`/courses/${encodeURIComponent(course.title)}`);
       }
     }
+
+    if (onClose) onClose();
   };
 
   const getActivePage = () => {
@@ -88,7 +90,7 @@ function SlideBar({ role = "Learner" }) {
   ];
 
   return (
-    <div className="slide-bar">
+    <div className={`slide-bar${isOpen ? " open" : ""}`}>
       <ul>
         {menuItems.map((item) => {
           if (item === "Administrator" && !canManageTraining) {

@@ -27,6 +27,7 @@ const TOKEN_STORAGE_KEY = "sarvanam_token";
 // Main Dashboard Layout
 function MainLayout({ username, role, onLogout }) {
   const [activePage, setActivePage] = useState("Dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const renderPage = () => {
     switch (activePage) {
@@ -46,14 +47,27 @@ function MainLayout({ username, role, onLogout }) {
 
   return (
     <div className="app">
-      <NavBar username={username} onLogout={onLogout} />
+      <NavBar
+        username={username}
+        onLogout={onLogout}
+        onMenuClick={() => setSidebarOpen(true)}
+      />
 
       <div className="app-layout">
         <SlideBar
           activePage={activePage}
           onPageChange={setActivePage}
           role={role}
+          isOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
         />
+
+        {sidebarOpen && (
+          <div
+            className="sidebar-backdrop"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
 
         {renderPage()}
       </div>

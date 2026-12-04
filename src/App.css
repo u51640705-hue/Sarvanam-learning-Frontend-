@@ -11,6 +11,7 @@ body {
 
 .app {
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .app-layout {
@@ -28,6 +29,25 @@ body {
 .app-layout .dashboard {
   flex: 1;
   min-width: 0;
+}
+
+/* Hamburger button: hidden on desktop, shown on mobile */
+.nav-hamburger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  font-size: 24px;
+  color: #36648B;
+  background-color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Backdrop for mobile sidebar drawer */
+.sidebar-backdrop {
+  display: none;
 }
 .navbar-username {
   font-weight: 600;
@@ -47,4 +67,44 @@ body {
 
 .navbar-logout:hover {
   background: #3478e5;
+}
+
+/* Mobile: sidebar becomes an overlay drawer */
+@media (max-width: 768px) {
+  .nav-hamburger {
+    display: inline-flex;
+  }
+
+  .app-layout {
+    display: block;
+  }
+
+  .app-layout .slide-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    min-height: 100vh;
+    width: 250px;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 1000;
+    overflow-y: auto;
+  }
+
+  .app-layout .slide-bar.open {
+    transform: translateX(0);
+  }
+
+  .app-layout .dashboard {
+    width: 100%;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 999;
+  }
 }
