@@ -1,9 +1,8 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../../Utils/api";
 import "./NewSupportIssue.css";
-
-const STORAGE_KEY = "sarvanam_support_issues";
 
 const FIELDS = [
   "Date",
@@ -34,6 +33,43 @@ const STATUS_OPTIONS = [
   "Yesterday Request",
 ];
 
+const normalizeStatus = (status) => {
+  const value = String(status ?? "").trim();
+  if (!value) return "Unassigned";
+  const matched = STATUS_OPTIONS.find(
+    (item) => item.toLowerCase() === value.toLowerCase()
+  );
+  return matched || value;
+};
+
+const normalizeBug = (value) => {
+  const bug = String(value ?? "").trim().toLowerCase();
+  if (["y", "yes", "true", "1"].includes(bug)) return "Y";
+  if (["n", "no", "false", "0"].includes(bug)) return "N";
+  return "";
+};
+
+// Map frontend form to backend payload (matches SupportIssues.jsx mapping)
+function toBackendFormat(form) {
+  return {
+    title: form["Client Name"] || "",
+    description: form.Issue || "",
+    category: "General",
+    priority: "MEDIUM",
+    status:
+      normalizeStatus(form.Status) === "Unassigned"
+        ? "PENDING"
+        : normalizeStatus(form.Status),
+    assignedTo: form["Forwarded to"] || null,
+    handler: form.Handler || "",
+    contactPerson: form["Contact Person"] || "",
+    contactNumber: form["Contact Number"] || "",
+    isBug: normalizeBug(form["Is Bug"]) === "Y",
+    remarks: form.Remarks || "",
+    date: form.Date || null,
+  };
+}
+
 function NewSupportIssue() {
   const navigate = useNavigate();
 
@@ -58,7 +94,9 @@ function NewSupportIssue() {
     }));
   };
 
-  const handleSave = (e) => {
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async (e) => {
     e.preventDefault();
 
     if (!form["Client Name"].trim() || !form.Issue.trim()) {
@@ -66,22 +104,17 @@ function NewSupportIssue() {
       return;
     }
 
-    const existing = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
-
-    const newIssue = {
-      ...form,
-      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    };
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify([...existing, newIssue])
-    );
-
-    alert("Issue saved successfully!");
-    navigate("/admin/issues");
+    setSaving(true);
+    try {
+      await api.createSupportIssue(toBackendFormat(form));
+      alert("Issue saved successfully!");
+      navigate("/admin/issues");
+    } catch (err) {
+      console.error("Failed to create support issue:", err);
+      alert(err.message || "Failed to save issue. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -152,8 +185,8 @@ function NewSupportIssue() {
             Cancel
           </button>
 
-          <button type="submit" className="new-issue-save">
-            Save Issue
+          <button type="submit" className="new-issue-save" disabled={saving}>
+            {saving ? "Saving..." : "Save Issue"}
           </button>
         </div>
       </form>
