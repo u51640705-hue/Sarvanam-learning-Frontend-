@@ -5,6 +5,12 @@ import { useParams, useNavigate } from "react-router-dom";
 import { markVideoCompleted } from "../../Utils/trainingVideoStorage";
 import { api } from "../../Utils/api";
 import { COURSE_LESSONS } from "../../Utils/courseLessons";
+import {
+  detectVideoSource,
+  getEmbedUrl,
+  isIframeSource,
+  getSourceLabel,
+} from "../../Utils/videoSourceUtils";
 
 import "./CourseDetails.css";
 
@@ -90,6 +96,7 @@ function CourseDetails() {
   const [completedVideoIds, setCompletedVideoIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [playerError, setPlayerError] = useState(null);
   const [lessons, setLessons] = useState([]);
 
   // Load published videos and completion records.
@@ -184,7 +191,22 @@ function CourseDetails() {
   const videoUrl = useMemo(() => {
     if (!selectedVideo?.videoUrl) return "";
 
+    if (isIframeSource(selectedVideo.videoUrl)) {
+      return getEmbedUrl(selectedVideo.videoUrl);
+    }
+
     return selectedVideo.videoUrl;
+  }, [selectedVideo]);
+
+  const playerConfig = useMemo(() => {
+    if (!selectedVideo?.videoUrl) return null;
+    return {
+      source: detectVideoSource(selectedVideo.videoUrl),
+      isIframe: isIframeSource(selectedVideo.videoUrl),
+      label: getSourceLabel(selectedVideo.videoUrl),
+      embedUrl: getEmbedUrl(selectedVideo.videoUrl),
+      originalUrl: selectedVideo.videoUrl,
+    };
   }, [selectedVideo]);
 
   const playlist = useMemo(() => {
@@ -493,16 +515,51 @@ function CourseDetails() {
               {/* Main Video */}
               <div className="course-video-main">
 
-                <video
-                  key={selectedVideo.id}
-                  className="course-video-player"
-                  src={videoUrl}
-                  controls
-                  autoPlay
-                  onEnded={handleVideoEnded}
-                >
-                  Your browser does not support video playback.
-                </video>
+                {playerConfig?.isIframe ? (
+                  <div className="course-video-iframe-wrapper">
+                    <iframe
+                      key={selectedVideo.id}
+                      className="course-video-player"
+                      src={videoUrl}
+                      title={playerConfig.label || "Video"}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      frameBorder="0"
+                    />
+                    {playerError && (
+                      <div className="course-video-error">
+                        <p>
+                          Unable to embed {playerConfig.label} video. Please
+                          check the sharing permissions or try a direct video
+                          link.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <video
+                      key={selectedVideo.id}
+                      className="course-video-player"
+                      src={videoUrl}
+                      controls
+                      autoPlay
+                      onEnded={handleVideoEnded}
+                      onError={(e) => {
+                        setPlayerError(
+                          "Unable to play this video. The file may be unavailable or in an unsupported format."
+                        );
+                      }}
+                    >
+                      Your browser does not support video playback.
+                    </video>
+                    {playerError && !playerConfig?.isIframe && (
+                      <div className="course-video-error">
+                        <p>{playerError}</p>
+                      </div>
+                    )}
+                  </>
+                )}
 
                 {selectedVideo.description && (
                   <p className="course-video-description">

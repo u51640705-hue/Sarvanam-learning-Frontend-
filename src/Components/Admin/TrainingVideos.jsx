@@ -1,6 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
 import { api, API_BASE_URL } from "../../Utils/api";
 import { getSidebarCourses } from "../../Utils/courseLessons";
+import {
+  detectVideoSource,
+  extractGoogleDriveFileId,
+} from "../../Utils/videoSourceUtils";
 
 import "./TrainingVideos.css";
 
@@ -278,6 +282,17 @@ function TrainingVideos({ onBack }) {
             let finalVideoUrl = videoUrl;
             let finalThumbnailUrl = thumbnailUrl;
 
+            // Convert Google Drive sharing links to preview URLs for embedding.
+            if (!videoFile && finalVideoUrl) {
+              const source = detectVideoSource(finalVideoUrl);
+              if (source === "googledrive") {
+                const fileId = extractGoogleDriveFileId(finalVideoUrl);
+                if (fileId) {
+                  finalVideoUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+                }
+              }
+            }
+
             if (videoFile) {
                 setUploadProgress(10);
                 const result = await uploadFile(videoFile, "video");
@@ -394,7 +409,7 @@ function TrainingVideos({ onBack }) {
             setMessage("Training video deleted successfully.");
         } catch (error) {
             console.error("Error deleting video:", error);
-            setMessage("Unable to delete training video.");
+            setMessage(error.message || "Unable to delete training video.");
         }
     };
 
@@ -608,7 +623,9 @@ function TrainingVideos({ onBack }) {
 
                                 <small style={{ color: "#6b7280", fontSize: "12px" }}>
                                     Provide either a video file upload OR a video URL.
-                                    <strong>Note:</strong> YouTube/Google Drive links need to be direct embeddable URLs (e.g., youtube.com/embed/...).
+                                    <strong>Note:</strong> YouTube, Vimeo, and Google Drive
+                                    sharing links are auto-converted to embeddable URLs.
+                                    Direct MP4/WebM links play natively.
                                 </small>
                             </div>
                         </div>

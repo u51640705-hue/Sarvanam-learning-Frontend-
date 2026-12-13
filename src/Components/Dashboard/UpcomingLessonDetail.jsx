@@ -1,6 +1,12 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { api } from "../../Utils/api";
+import {
+  detectVideoSource,
+  getEmbedUrl,
+  isIframeSource,
+  getSourceLabel,
+} from "../../Utils/videoSourceUtils";
 import "./UpcomingLessonDetail.css";
 
 function UpcomingLessonDetail() {
@@ -9,6 +15,7 @@ function UpcomingLessonDetail() {
   const [lesson, setLesson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [playerError, setPlayerError] = useState(null);
   const [timeUntilRelease, setTimeUntilRelease] = useState(null);
 
   useEffect(() => {
@@ -66,6 +73,17 @@ function UpcomingLessonDetail() {
   }, [lesson?.releaseDate]);
 
   const goBack = () => navigate(-1);
+
+  const playerConfig = useMemo(() => {
+    if (!lesson?.videoUrl) return null;
+    return {
+      source: detectVideoSource(lesson.videoUrl),
+      isIframe: isIframeSource(lesson.videoUrl),
+      label: getSourceLabel(lesson.videoUrl),
+      embedUrl: getEmbedUrl(lesson.videoUrl),
+      originalUrl: lesson.videoUrl,
+    };
+  }, [lesson?.videoUrl]);
 
   if (loading) {
     return (
@@ -156,14 +174,48 @@ function UpcomingLessonDetail() {
           <div className="video-container">
             {isReleased && lesson.videoUrl ? (
               <div className="video-player">
-                <video
-                  controls
-                  src={lesson.videoUrl}
-                  poster={lesson.thumbnailUrl}
-                  className="lesson-video"
-                >
-                  Your browser does not support the video tag.
-                </video>
+                {playerConfig?.isIframe ? (
+                  <>
+                    <iframe
+                      className="lesson-video"
+                      src={playerConfig.embedUrl}
+                      title={playerConfig.label || "Video"}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      frameBorder="0"
+                    />
+                    {playerError && (
+                      <div className="video-error">
+                        <p>
+                          Unable to embed {playerConfig.label} video. Please
+                          check the sharing permissions or try a direct video
+                          link.
+                        </p>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <video
+                      controls
+                      src={playerConfig?.embedUrl || lesson.videoUrl}
+                      poster={lesson.thumbnailUrl}
+                      className="lesson-video"
+                      onError={(e) => {
+                        setPlayerError(
+                          "Unable to play this video. The file may be unavailable or in an unsupported format."
+                        );
+                      }}
+                    >
+                      Your browser does not support the video tag.
+                    </video>
+                    {playerError && !playerConfig?.isIframe && (
+                      <div className="video-error">
+                        <p>{playerError}</p>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             ) : (
               <div className="video-placeholder">

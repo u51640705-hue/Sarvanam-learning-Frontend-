@@ -164,10 +164,13 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
-  deleteSupportIssue: (id) =>
-    request(`/support-issues/${id}`, {
-      method: "DELETE",
-    }),
+  getNotifications: (params = {}) =>
+    request(`/notifications${new URLSearchParams(params).toString() ? "?" + new URLSearchParams(params).toString() : ""}`),
+
+  getUnreadCount: () => request("/notifications/unread-count"),
+
+  markNotificationRead: (id) =>
+    request(`/notifications/${id}/read`, { method: "PUT" }),
 };
 
 export default api;

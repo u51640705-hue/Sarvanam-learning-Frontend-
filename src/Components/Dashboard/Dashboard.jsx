@@ -16,6 +16,8 @@ function Dashboard() {
   const [loadingProgress, setLoadingProgress] = useState(true);
   const [courses, setCourses] = useState([]);
   const [runningCourses, setRunningCourses] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [loadingNotifications, setLoadingNotifications] = useState(true);
 
   const openCourse = (courseName) => {
     navigate(`/courses/${encodeURIComponent(courseName)}`);
@@ -26,10 +28,11 @@ function Dashboard() {
 
     const loadDashboardData = async () => {
       try {
-        const [allVideos, completedVideos, allCourses] = await Promise.all([
+        const [allVideos, completedVideos, allCourses, notifData] = await Promise.all([
           api.getTrainingVideos(),
-          api.getCompletedVideos(username).catch(() => []), // Handle missing endpoint gracefully
+          api.getCompletedVideos(username).catch(() => []),
           api.getCourses(),
+          api.getNotifications({ limit: 10 }).catch(() => []),
         ]);
 
         const now = new Date();
@@ -205,6 +208,7 @@ function Dashboard() {
         if (mounted) {
           setCourses(courseList);
           setRunningCourses(running);
+          setNotifications(Array.isArray(notifData) ? notifData : []);
 
           // Progress for display cards
           const progressData = {};
@@ -217,11 +221,13 @@ function Dashboard() {
           });
           setCourseProgress(progressData);
           setLoadingProgress(false);
+          setLoadingNotifications(false);
         }
       } catch (error) {
         console.error("Unable to load dashboard data:", error);
         if (mounted) {
           setLoadingProgress(false);
+          setLoadingNotifications(false);
         }
       }
     };
@@ -255,13 +261,6 @@ function Dashboard() {
     { title: "Inventory", description: "Stock and store management", color: "#ef4444", icon: "▦" },
     { title: "Finance", description: "Accounting and transactions", color: "#06b6d4", icon: "▧" },
     { title: "General Setup", description: "System configuration", color: "#8b5cf6", icon: "⚙" },
-  ];
-
-  // Default notifications if none (matching reference UI exactly - right column)
-  const defaultNotifications = [
-    { time: "10:10", message: "Reservation video is still pending", color: "#0757c8" },
-    { time: "12:10", message: "Reports training video will be launched soon", color: "#f45135" },
-    { time: "01:10", message: "Additional videos to enhance your learning", color: "#ef4444" },
   ];
 
   return (
@@ -399,22 +398,28 @@ function Dashboard() {
             <h2>Recent Notifications</h2>
           </div>
 
-          {defaultNotifications.map((notif, index) => (
-            <article className="notification-item" key={index}>
-
-              <strong>{notif.time}</strong>
-
-              <div
-                className="notification-indicator"
-                style={{
-                  backgroundColor: notif.color,
-                }}
-              />
-
-              <p>{notif.message}</p>
-
-            </article>
-          ))}
+          {loadingNotifications ? (
+            <p>Loading notifications...</p>
+          ) : notifications.length === 0 ? (
+            <p>No notifications yet.</p>
+          ) : (
+            notifications.map((notif, index) => (
+              <article
+                className="notification-item"
+                key={notif.id || index}
+                onClick={() => notif.link && (window.location.href = notif.link)}
+                style={{ cursor: notif.link ? "pointer" : "default", opacity: notif.isRead ? 0.6 : 1 }}
+              >
+                <strong>
+                  {notif.createdAt
+                    ? new Date(notif.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                    : ""}
+                </strong>
+                <div className="notification-indicator" style={{ backgroundColor: "#0757c8" }} />
+                <p>{notif.message || notif.title}</p>
+              </article>
+            ))
+          )}
 
         </div>
 

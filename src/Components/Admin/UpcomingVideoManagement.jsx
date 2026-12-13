@@ -628,8 +628,10 @@ function UpcomingVideoManagement({ onBack }) {
                                 </div>
 
                                 <small style={{ color: "#6b7280", fontSize: "12px" }}>
-                                    Provide either a video file upload OR a video URL. 
-                                    <strong>Note:</strong> YouTube/Google Drive links need to be direct embeddable URLs (e.g., youtube.com/embed/...).
+                                    Provide either a video file upload OR a video URL.
+                                    <strong>Note:</strong> YouTube, Vimeo, and Google Drive
+                                    sharing links are auto-converted to embeddable URLs.
+                                    Direct MP4/WebM links play natively.
                                 </small>
                             </div>
                         </div>

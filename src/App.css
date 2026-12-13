@@ -31,6 +31,29 @@ body {
   min-width: 0;
 }
 
+/* Transparent watermark using Sarvanam logo */
+.watermark {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.watermark img {
+  width: 220px;
+  height: auto;
+  opacity: 0.06;
+  filter: grayscale(100%);
+  mix-blend-mode: soft-light;
+  transform: rotate(-15deg);
+  max-width: 40vw;
+  max-height: 40vh;
+}
+
 /* Hamburger button: hidden on desktop, shown on mobile */
 .nav-hamburger {
   display: none;
