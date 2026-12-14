@@ -174,48 +174,62 @@ function UpcomingLessonDetail() {
           <div className="video-container">
             {isReleased && lesson.videoUrl ? (
               <div className="video-player">
-                {playerConfig?.isIframe ? (
-                  <>
-                    <iframe
-                      className="lesson-video"
-                      src={playerConfig.embedUrl}
-                      title={playerConfig.label || "Video"}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      frameBorder="0"
-                    />
-                    {playerError && (
-                      <div className="video-error">
-                        <p>
-                          Unable to embed {playerConfig.label} video. Please
-                          check the sharing permissions or try a direct video
-                          link.
-                        </p>
+                <div className="course-video-watermark-container">
+                  {playerConfig?.isIframe ? (
+                    <>
+                      <iframe
+                        className="lesson-video"
+                        src={playerConfig.embedUrl}
+                        title={playerConfig.label || "Video"}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        frameBorder="0"
+                      />
+                      {playerError && (
+                        <div className="video-error">
+                          <p>
+                            Unable to embed {playerConfig.label} video. Please
+                            check the sharing permissions or try a direct video
+                            link.
+                          </p>
+                        </div>
+                      )}
+                      <div className="course-video-watermark">
+                        <img
+                          src={`${process.env.PUBLIC_URL || ""}/logo192.png`}
+                          alt="Sarvanam Learning"
+                        />
                       </div>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <video
-                      controls
-                      src={playerConfig?.embedUrl || lesson.videoUrl}
-                      poster={lesson.thumbnailUrl}
-                      className="lesson-video"
-                      onError={(e) => {
-                        setPlayerError(
-                          "Unable to play this video. The file may be unavailable or in an unsupported format."
-                        );
-                      }}
-                    >
-                      Your browser does not support the video tag.
-                    </video>
-                    {playerError && !playerConfig?.isIframe && (
-                      <div className="video-error">
-                        <p>{playerError}</p>
+                    </>
+                  ) : (
+                    <>
+                      <video
+                        controls
+                        src={playerConfig?.embedUrl || lesson.videoUrl}
+                        poster={lesson.thumbnailUrl}
+                        className="lesson-video"
+                        onError={(e) => {
+                          setPlayerError(
+                            "Unable to play this video. The file may be unavailable or in an unsupported format."
+                          );
+                        }}
+                      >
+                        Your browser does not support the video tag.
+                      </video>
+                      {playerError && !playerConfig?.isIframe && (
+                        <div className="video-error">
+                          <p>{playerError}</p>
+                        </div>
+                      )}
+                      <div className="course-video-watermark">
+                        <img
+                          src={`${process.env.PUBLIC_URL || ""}/logo192.png`}
+                          alt="Sarvanam Learning"
+                        />
                       </div>
-                    )}
-                  </>
-                )}
+                    </>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="video-placeholder">

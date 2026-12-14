@@ -31,29 +31,6 @@ body {
   min-width: 0;
 }
 
-/* Transparent watermark using Sarvanam logo */
-.watermark {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 0;
-  pointer-events: none;
-  user-select: none;
-}
-
-.watermark img {
-  width: 220px;
-  height: auto;
-  opacity: 0.06;
-  filter: grayscale(100%);
-  mix-blend-mode: soft-light;
-  transform: rotate(-15deg);
-  max-width: 40vw;
-  max-height: 40vh;
-}
-
 /* Hamburger button: hidden on desktop, shown on mobile */
 .nav-hamburger {
   display: none;
@@ -130,4 +107,28 @@ body {
     background: rgba(0, 0, 0, 0.4);
     z-index: 999;
   }
+}
+
+/* Transparent watermark inside video players */
+.course-video-watermark-container {
+  position: relative;
+  display: inline-block;
+}
+
+.course-video-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  pointer-events: none;
+  user-select: none;
+}
+
+.course-video-watermark img {
+  width: 120px;
+  height: auto;
+  opacity: 0.15;
+  filter: grayscale(100%);
+  mix-blend-mode: soft-light;
 }
