@@ -541,65 +541,51 @@ function CourseDetails() {
 
               {/* Main Video */}
               <div className="course-video-main">
-                <div className="course-video-watermark-container">
-                  {playerConfig?.isIframe ? (
-                    <div className="course-video-iframe-wrapper">
-                      <iframe
-                        key={selectedVideo.id}
-                        className="course-video-player"
-                        src={videoUrl}
-                        title={playerConfig.label || "Video"}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        frameBorder="0"
-                      />
-                      {playerError && (
-                        <div className="course-video-error">
-                          <p>
-                            Unable to embed {playerConfig.label} video. Please
-                            check the sharing permissions or try a direct video
-                            link.
-                          </p>
-                        </div>
-                      )}
-                      <div className="course-video-watermark">
-                        <img
-                          src={`${process.env.PUBLIC_URL || ""}/logo192.png`}
-                          alt="Sarvanam Learning"
-                        />
+                {playerConfig?.isIframe ? (
+                  <div className="course-video-iframe-wrapper">
+                    <iframe
+                      key={selectedVideo.id}
+                      className="course-video-player"
+                      src={videoUrl}
+                      title={playerConfig.label || "Video"}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      frameBorder="0"
+                    />
+                    {playerError && (
+                      <div className="course-video-error">
+                        <p>
+                          Unable to embed {playerConfig.label} video. Please
+                          check the sharing permissions or try a direct video
+                          link.
+                        </p>
                       </div>
-                    </div>
-                  ) : (
-                    <>
-                      <video
-                        key={selectedVideo.id}
-                        className="course-video-player"
-                        src={videoUrl}
-                        controls
-                        autoPlay
-                        onEnded={handleVideoEnded}
-                        onError={(e) => {
-                          setPlayerError(
-                            "Unable to play this video. The file may be unavailable or in an unsupported format."
-                          );
-                        }}
-                      >
-                        Your browser does not support video playback.
-                      </video>
-                      {playerError && !playerConfig?.isIframe && (
-                        <div className="course-video-error">
-                          <p>{playerError}</p>
-                        </div>
-                      )}
-                      <div className="course-video-watermark">
-                        <img
-                          src={`${process.env.PUBLIC_URL || ""}/logo192.png`}
-                          alt="Sarvanam Learning"
-                        />
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <video
+                      key={selectedVideo.id}
+                      className="course-video-player"
+                      src={videoUrl}
+                      controls
+                      autoPlay
+                      onEnded={handleVideoEnded}
+                      onError={(e) => {
+                        setPlayerError(
+                          "Unable to play this video. The file may be unavailable or in an unsupported format."
+                        );
+                      }}
+                    >
+                      Your browser does not support video playback.
+                    </video>
+                    {playerError && !playerConfig?.isIframe && (
+                      <div className="course-video-error">
+                        <p>{playerError}</p>
                       </div>
-                    </>
-                  )}
-                </div>
+                    )}
+                  </>
+                )}
 
                 {selectedVideo.description && (
                   <p className="course-video-description">

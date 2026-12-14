@@ -5,7 +5,7 @@
 # ============================================================
 
 # LAST UPDATED: 2026-12-14
-# VERSION: 1.1 (LOCKED)
+# VERSION: 1.2 (LOCKED)
 
 ---
 
@@ -459,8 +459,8 @@
 ---
 
 ## COMPONENT 4: COURSE VIDEO PLAYER (CourseDetails Modal) — LOCKED 2026-12-14
-### File: src/Components/Training/CourseDetails.jsx + CourseDetails.css (+ watermark styles in src/App.css)
-### Production commit: 6b0ceea (frontend main) — DO NOT REDESIGN WITHOUT EXPLICIT USER APPROVAL
+### File: src/Components/Training/CourseDetails.jsx + CourseDetails.css
+### Locked 2026-12-14 by explicit user decision — supersedes the v1.1 watermark lock (821bb52). DO NOT REDESIGN WITHOUT EXPLICIT USER APPROVAL
 
 ### DESIGN SPECIFICATION (LOCKED)
 - Modal (.course-video-overlay / .course-video-modal): click overlay or × (.course-video-close) closes; dialog aria-modal with video title
@@ -469,7 +469,7 @@
 - Player (.course-video-player): width 100%, aspect-ratio 16/9, border-radius 8px, background #000, object-fit contain
 - Google Drive / YouTube / Vimeo links: rendered as <iframe> (class .course-video-player inside .course-video-iframe-wrapper), src = getEmbedUrl() from src/Utils/videoSourceUtils.js (Drive sharing URL -> https://drive.google.com/file/d/<id>/preview), allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture", allowFullScreen, frameBorder 0, title = source label
 - Direct video files: native <video controls autoPlay onEnded=handleVideoEnded>
-- Watermark (LOCKED, KEEP): .course-video-watermark-container (position relative, inline-block) wraps player; .course-video-watermark centered absolute (top/left 50%, translate -50%, z-index 10, pointer-events none), img logo192.png width 120px, opacity 0.15, grayscale(100%), mix-blend-mode soft-light — applies to BOTH iframe and <video> players
+- NO WATERMARK (LOCKED): CourseDetails player has NO watermark overlay/container/img of any kind (user decision 2026-12-14). Do not re-add .course-video-watermark* to this player. (App.css watermark classes may remain for UpcomingLessonDetail only.)
 - Below player: description (.course-video-description), FIFO navigation (.course-video-navigation: ← Previous / "Video X of Y" / Next →), completed marking on video end with auto-play next
 - Playlist (.course-video-playlist / .course-playlist-item): Course Playlist heading, "{n} training videos", numbered items with title/lesson/completed label, active item highlighted, click plays video
 - Save-time conversion (TrainingVideos.jsx): Google Drive sharing links auto-converted to /preview URLs via videoSourceUtils (detectVideoSource/extractGoogleDriveFileId)
@@ -477,7 +477,7 @@
 ### Protected Elements (DO NOT MODIFY)
 - Modal structure/order: header -> layout (main player + playlist) -> description -> FIFO nav
 - Iframe-for-Drive/YouTube/Vimeo + <video>-for-direct rendering rule and getEmbedUrl()/isIframeSource() logic
-- Watermark presence, position, size (120px), opacity (0.15) and blend mode
+- Absence of watermark overlay in CourseDetails player (do not re-add)
 - .course-video-player sizing (100% / 16:9), layout grid (1fr + 320px), FIFO order and auto-next on end
 
 ---
@@ -545,3 +545,4 @@
 ## VERSION HISTORY
 v1.0 (2026-11-15) - Initial lock of all three components per reference designs
 v1.1 (2026-12-14) - Component 4 lock: CourseDetails video player (old modal layout + Google Drive iframe support + watermark overlay) at frontend commit 6b0ceea; watermark confirmed fine by user, design must not change without explicit approval
+v1.2 (2026-12-14) - User decision supersedes v1.1: watermark REMOVED from CourseDetails player; old modal layout + Google Drive iframe support kept; re-locked WITHOUT watermark. Do not lock/re-add the watermark design for this player
