@@ -292,6 +292,14 @@ function CourseDetails() {
       ? Math.round((completedCount / totalVideos) * 100)
       : 0;
 
+  if (loading) {
+    return (
+      <div className="course-details-page">
+        <h2>Loading course...</h2>
+      </div>
+    );
+  }
+
   if (!courseInfo) {
     return (
       <div className="course-details-page">
