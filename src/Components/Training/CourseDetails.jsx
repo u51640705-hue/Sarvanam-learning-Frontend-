@@ -85,10 +85,13 @@ const sortVideosFIFO = (videoList) => {
 };
 
 function CourseDetails() {
-  const { courseId } = useParams();
+  // Route is /courses/:courseName (App.js) - value may be a course ID or a title.
+  const { courseName } = useParams();
   const navigate = useNavigate();
 
-  const course = decodeURIComponent(courseId || "");
+  const decodedCourse = decodeURIComponent(courseName || "");
+  const course =
+    decodedCourse === "undefined" || decodedCourse === "null" ? "" : decodedCourse;
 
   const [videos, setVideos] = useState([]);
   const [selectedVideo, setSelectedVideo] = useState(null);
@@ -110,11 +113,22 @@ function CourseDetails() {
       try {
         const username = localStorage.getItem("sarvanam_logged_in_user") || "";
 
-        // Find the course by ID from the backend
-        const courses = await api.getCourses();
-        const foundCourse = courses.find(c => c.id === course || c.title === course);
+        // Find the course by ID (or _id) or title from the backend.
+        // Tolerate API/DB failure so known static courses still render.
+        const courses = await api.getCourses().catch(() => []);
+        const foundCourse = courses.find(
+          (c) => (c.id || c._id) === course || c.title === course
+        );
         if (mounted && foundCourse) {
           setCourseInfo(foundCourse);
+        } else if (
+          mounted &&
+          (COURSE_DETAILS[course] || COURSE_LESSONS[course])
+        ) {
+          setCourseInfo({
+            title: course,
+            description: COURSE_DETAILS[course]?.description || "",
+          });
         }
         const resolvedCourseId = foundCourse?.id;
         const sidebarCourseId = `sidebar-${course}`;
