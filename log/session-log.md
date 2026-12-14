@@ -35,3 +35,32 @@ eleaseDate filter uses { lte: now() } which includes null release dates in Prism
 - Backend type-check: passed.
 - Frontend build: passed (no frontend changes needed — already displays err.message).
 
+## 2026-12-14 - Notification Messages + Course Not Found Fix
+
+### Notification Messages (Backend: notifications/controller.ts)
+- NEW_VIDEO: message changed from `"${video.title} - ${courseTitle}"` to
+  `A new training video, "${video.title}", has been added to the ${courseTitle} course. Start watching now!`
+- UPCOMING_VIDEO: message changed from `"${video.title} - ${courseTitle} (releases ${dateStr})"` to
+  `A new training video, "${video.title}", is scheduled to be available on ${dateStr}.`
+- RELEASED: title changed from "New Video Now Available" to "New Training Video Released";
+  message changed from `"${v.title} - ${course.title}"` to
+  `The scheduled video, "${v.title}", is now available in the ${course.title} course. Start learning!`
+- Notification links changed from `/courses/${encodeURIComponent(courseTitle)}` to
+  `/courses/${encodeURIComponent(courseId)}` for all three types.
+- `notifyNewVideo` and `notifyUpcomingVideo` now accept `courseId` as a third parameter.
+- Callers updated in `training-videos/controller.ts` to pass `courseId`.
+
+### Course Not Found Bug (Root Cause & Fix)
+- Root cause: `Dashboard.jsx` `openCourse()` passed `course.title` instead of `course.id`
+  in the navigation URL (`/courses/${encodeURIComponent(courseName)}`). `CourseDetails.jsx`
+  then looked up courses by title match, which could fail for newly created courses or
+  titles with special characters.
+- Fix (Frontend):
+  - `Dashboard.jsx`: `openCourse(courseId)` navigates by ID; both call sites use `course.id`
+  - `CourseDetails.jsx`: reads `courseId` from URL params, looks up course by ID (with
+    title fallback for legacy data), filters videos by resolved course ID
+  - `SlideBar.jsx`: both navigation calls use `course.id` instead of `course.title`
+  - `AllCourses.jsx`: `openCourse(courseId)` navigates by ID; call site uses `course.id`
+- Backend type-check: passed.
+- Frontend build: passed.
+

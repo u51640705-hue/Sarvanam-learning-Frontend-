@@ -140,8 +140,8 @@ function AllCourses({ filter }) {
     loadCourses();
   }, [filter, username]);
 
-  const openCourse = (courseName) => {
-    navigate(`/courses/${encodeURIComponent(courseName)}`);
+  const openCourse = (courseId) => {
+    navigate(`/courses/${encodeURIComponent(courseId)}`);
   };
 
   const filterLabels = {
@@ -178,7 +178,7 @@ function AllCourses({ filter }) {
             <article
               className="course-list-item"
               key={course.id || course.title}
-              onClick={() => openCourse(course.title)}
+              onClick={() => openCourse(course.id)}
               style={{ cursor: "pointer" }}
             >
 

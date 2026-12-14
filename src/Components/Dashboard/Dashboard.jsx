@@ -19,8 +19,8 @@ function Dashboard() {
   const [notifications, setNotifications] = useState([]);
   const [loadingNotifications, setLoadingNotifications] = useState(true);
 
-  const openCourse = (courseName) => {
-    navigate(`/courses/${encodeURIComponent(courseName)}`);
+  const openCourse = (courseId) => {
+    navigate(`/courses/${encodeURIComponent(courseId)}`);
   };
 
   useEffect(() => {
@@ -300,7 +300,7 @@ function Dashboard() {
               <article
                 className="course-card"
                 key={course.id || course.title}
-                onClick={() => openCourse(course.title)}
+                onClick={() => openCourse(course.id)}
                 style={{ cursor: "pointer" }}
               >
 
@@ -370,7 +370,7 @@ function Dashboard() {
                 <article
                   className="course-list-item"
                   key={course.id || course.title}
-                  onClick={() => openCourse(course.title)}
+                  onClick={() => openCourse(course.id)}
                   style={{ cursor: "pointer" }}
                 >
                   <div className="course-icon">

@@ -85,10 +85,10 @@ const sortVideosFIFO = (videoList) => {
 };
 
 function CourseDetails() {
-  const { courseName } = useParams();
+  const { courseId } = useParams();
   const navigate = useNavigate();
 
-  const course = decodeURIComponent(courseName || "");
+  const course = decodeURIComponent(courseId || "");
   const details = COURSE_DETAILS[course];
 
   const [videos, setVideos] = useState([]);
@@ -109,17 +109,17 @@ function CourseDetails() {
 
       try {
         const username = localStorage.getItem("sarvanam_logged_in_user") || "";
-        
-        // First find the courseId
+
+        // Find the course by ID from the backend
         const courses = await api.getCourses();
-        const foundCourse = courses.find(c => c.title === course);
-        const courseId = foundCourse?.id;
+        const foundCourse = courses.find(c => c.id === course || c.title === course);
+        const resolvedCourseId = foundCourse?.id;
         const sidebarCourseId = `sidebar-${course}`;
 
         // Fetch lessons from backend if we have a valid courseId
-        if (courseId) {
+        if (resolvedCourseId) {
           try {
-            const lessonsData = await api.getLessonsByCourse(courseId);
+            const lessonsData = await api.getLessonsByCourse(resolvedCourseId);
             if (mounted) {
               setLessons(lessonsData.map(l => l.title));
             }
@@ -150,7 +150,7 @@ function CourseDetails() {
               video.videoUrl &&
               video.hidden !== true &&
               (!video.releaseDate || new Date(video.releaseDate) <= new Date()) &&
-              (video.courseId === courseId ||
+              (video.courseId === resolvedCourseId ||
                 video.courseId === sidebarCourseId ||
                 (video.course && video.course === course) ||
                 (video.courseTitle && video.courseTitle === course))

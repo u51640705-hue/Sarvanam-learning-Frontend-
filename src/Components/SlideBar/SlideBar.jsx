@@ -34,12 +34,12 @@ function SlideBar({ role = "Learner", isOpen = false, onClose }) {
     } else if (item === "Application Setup") {
       // Legacy item - map to General Setup or first course
       const target = courses.find(c => c.title === "General Setup") || courses[0];
-      if (target) navigate(`/courses/${encodeURIComponent(target.title)}`);
+      if (target) navigate(`/courses/${encodeURIComponent(target.id)}`);
     } else {
       // Try to find matching course
       const course = courses.find(c => c.title === item);
       if (course) {
-        navigate(`/courses/${encodeURIComponent(course.title)}`);
+        navigate(`/courses/${encodeURIComponent(course.id)}`);
       }
     }
 

@@ -12,4 +12,12 @@
     for reliable chunked upload of large videos.
   - Temp files deleted after upload — never stored permanently.
   - Error handling surfaces real Cloudinary errors (413 for too-large, 500 for auth, 400 otherwise).
+- Notification messages made descriptive:
+  - NEW_VIDEO: "A new training video, \"X\", has been added to the Y course. Start watching now!"
+  - UPCOMING_VIDEO: "A new training video, \"X\", is scheduled to be available on [date]."
+  - RELEASED: "The scheduled video, \"X\", is now available in the Y course. Start learning!"
+- Course Not Found bug fixed:
+  - All course navigation now uses `course.id` instead of `course.title` in URLs
+  - Dashboard.jsx, SlideBar.jsx, AllCourses.jsx, CourseDetails.jsx updated
+  - Notification links use `courseId` instead of `courseTitle`
 
