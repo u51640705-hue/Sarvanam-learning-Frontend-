@@ -89,7 +89,6 @@ function CourseDetails() {
   const navigate = useNavigate();
 
   const course = decodeURIComponent(courseId || "");
-  const details = COURSE_DETAILS[course];
 
   const [videos, setVideos] = useState([]);
   const [selectedVideo, setSelectedVideo] = useState(null);
@@ -98,6 +97,7 @@ function CourseDetails() {
   const [error, setError] = useState("");
   const [playerError, setPlayerError] = useState(null);
   const [lessons, setLessons] = useState([]);
+  const [courseInfo, setCourseInfo] = useState(null);
 
   // Load published videos and completion records.
   useEffect(() => {
@@ -113,10 +113,13 @@ function CourseDetails() {
         // Find the course by ID from the backend
         const courses = await api.getCourses();
         const foundCourse = courses.find(c => c.id === course || c.title === course);
+        if (mounted && foundCourse) {
+          setCourseInfo(foundCourse);
+        }
         const resolvedCourseId = foundCourse?.id;
         const sidebarCourseId = `sidebar-${course}`;
 
-        // Fetch lessons from backend if we have a valid courseId
+            // Fetch lessons from backend if we have a valid courseId
         if (resolvedCourseId) {
           try {
             const lessonsData = await api.getLessonsByCourse(resolvedCourseId);
@@ -187,7 +190,9 @@ function CourseDetails() {
     };
   }, [course]);
 
-  // Create video URL for the selected video.
+  const courseTitle = courseInfo?.title || course;
+  const details = COURSE_DETAILS[courseTitle];
+
   const videoUrl = useMemo(() => {
     if (!selectedVideo?.videoUrl) return "";
 
@@ -287,7 +292,7 @@ function CourseDetails() {
       ? Math.round((completedCount / totalVideos) * 100)
       : 0;
 
-  if (!details) {
+  if (!courseInfo) {
     return (
       <div className="course-details-page">
         <h2>Course not found</h2>
@@ -316,9 +321,9 @@ function CourseDetails() {
           LEARNING COURSE
         </span>
 
-        <h1>{course}</h1>
+        <h1>{courseTitle}</h1>
 
-        <p>{details.description}</p>
+        <p>{courseInfo?.description || details?.description}</p>
 
         <div className="course-details-stats">
 
