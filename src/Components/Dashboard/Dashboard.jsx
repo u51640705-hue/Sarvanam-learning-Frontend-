@@ -6,6 +6,24 @@ import UpcomingLessonsSection from "./UpcomingLessonsSection";
 
 import "./Dashboard.css";
 
+// Collapse duplicate notifications for the same video (e.g. a NEW_VIDEO and
+// a RELEASED entry, whose messages differ) into a single entry, keeping the
+// first (newest) occurrence. Falls back to the normalized message text.
+function dedupeNotifications(list) {
+  const seen = new Set();
+  const unique = [];
+  for (const notif of list || []) {
+    const key =
+      notif.videoId ||
+      (notif.message || notif.title || "").trim().toLowerCase().replace(/\s+/g, " ") ||
+      notif.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(notif);
+  }
+  return unique;
+}
+
 function Dashboard() {
   const navigate = useNavigate();
 
@@ -38,7 +56,7 @@ function Dashboard() {
           api.getTrainingVideos(),
           api.getCompletedVideos(username).catch(() => []),
           api.getCourses(),
-          api.getNotifications({ limit: 10 }).catch(() => []),
+          api.getNotifications({ limit: 30 }).catch(() => []),
         ]);
 
         const now = new Date();
@@ -214,7 +232,7 @@ function Dashboard() {
         if (mounted) {
           setCourses(courseList);
           setRunningCourses(running);
-          setNotifications(Array.isArray(notifData) ? notifData : []);
+          setNotifications(dedupeNotifications(Array.isArray(notifData) ? notifData : []).slice(0, 10));
 
           // Progress for display cards
           const progressData = {};
@@ -393,7 +411,7 @@ function Dashboard() {
             </div>
 
             <div className="scroll-hint">
-              <span>↓</span> Scroll to explore more courses
+              <span>↓</span> Scroll down
             </div>
           </div>
         </div>
@@ -402,29 +420,46 @@ function Dashboard() {
         <div className="dashboard-panel notification-panel">
           <div className="section-heading">
             <h2>Recent Notifications</h2>
+            <span className="course-count">
+              {notifications.length}{" "}
+              {notifications.length === 1 ? "Notification" : "Notifications"}
+            </span>
           </div>
 
-          {loadingNotifications ? (
-            <p>Loading notifications...</p>
-          ) : notifications.length === 0 ? (
-            <p>No notifications yet.</p>
-          ) : (
-            notifications.map((notif, index) => (
-              <article
-                className="notification-item"
-                key={notif.id || index}
-                onClick={() => notif.link && (window.location.href = notif.link)}
-                style={{ cursor: notif.link ? "pointer" : "default", opacity: notif.isRead ? 0.6 : 1 }}
-              >
-                <strong>
-                  {notif.createdAt
-                    ? new Date(notif.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-                    : ""}
-                </strong>
-                <div className="notification-indicator" style={{ backgroundColor: "#0757c8" }} />
-                <p>{notif.message || notif.title}</p>
-              </article>
-            ))
+          <div className="notification-scroll">
+            {loadingNotifications ? (
+              <p className="notification-empty">Loading notifications...</p>
+            ) : notifications.length === 0 ? (
+              <p className="notification-empty">No notifications yet.</p>
+            ) : (
+              notifications.map((notif, index) => (
+                <article
+                  className="notification-item"
+                  key={notif.id || index}
+                  onClick={() => notif.link && (window.location.href = notif.link)}
+                  style={{ cursor: notif.link ? "pointer" : "default", opacity: notif.isRead ? 0.6 : 1 }}
+                >
+                  <div className="notification-icon">
+                    <span>🔔</span>
+                  </div>
+                  <div className="notification-text">
+                    <p>{notif.message || notif.title}</p>
+                    <small>
+                      {notif.createdAt
+                        ? new Date(notif.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                        : ""}
+                    </small>
+                  </div>
+                  {notif.link && <span className="notification-arrow">›</span>}
+                </article>
+              ))
+            )}
+          </div>
+
+          {notifications.length > 0 && (
+            <div className="scroll-hint">
+              <span>↓ </span> Scroll down
+            </div>
           )}
 
         </div>

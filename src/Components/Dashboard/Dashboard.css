@@ -476,46 +476,182 @@
   .course-scroll {
     height: 280px;
   }
+
+  .notification-scroll {
+    height: 280px;
+  }
+
+  .notification-panel {
+    padding: 14px;
+  }
 }
 
-/* Notifications */
+/* Notifications — same panel/card design as Course Navigation (.course-section / .course-list-item) */
 .notification-panel {
-  background-color: white;
-  border-radius: 9px;
-  padding: 0 16px 12px;
-  box-shadow: 0 3px 15px rgba(30, 50, 80, 0.04);
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(30, 65, 110, 0.07);
 }
 
 .notification-panel .section-heading {
-  border-bottom: 1px solid #e8ebf0;
-  padding-bottom: 16px;
+  margin: 0 0 16px;
 }
 
-.notification-item {
-  display: grid;
-  grid-template-columns: 52px 4px minmax(0, 1fr);
-  align-items: start;
+/* Fixed-height scroll container — identical metrics to .course-scroll so
+   the panel height never grows when new notifications are added. */
+.notification-scroll {
+  height: 344px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  padding: 16px 0;
+  padding: 3px 7px 8px 3px;
+  scroll-behavior: smooth;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 0.3s ease;
 }
 
-.notification-item strong {
+.notification-scroll:hover {
+  scrollbar-color: #8bb7ee #f0f4fa;
+}
+
+.notification-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.notification-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.notification-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 10px;
+}
+
+.notification-scroll:hover::-webkit-scrollbar-thumb {
+  background: #8bb7ee;
+}
+
+/* Notification Card — mirrors .course-list-item */
+.notification-item {
+  flex: 0 1 auto;
+  min-height: 71px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 14px;
+  background: #ffffff;
+  border: 1px solid #e9eef6;
+  border-left: 4px solid #0866d6;
+  border-radius: 10px;
+  box-shadow: 0 2px 7px rgba(20, 50, 90, 0.04);
+  scroll-snap-align: start;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+
+.notification-item:nth-child(4n+1) {
+  border-left-color: #0866d6;
+}
+
+.notification-item:nth-child(4n+2) {
+  border-left-color: #ff9b18;
+}
+
+.notification-item:nth-child(4n+3) {
+  border-left-color: #00a88f;
+}
+
+.notification-item:nth-child(4n+4) {
+  border-left-color: #f34d3b;
+}
+
+.notification-item:hover {
+  transform: translateX(5px);
+  background: #f8fbff;
+  box-shadow: 0 6px 16px rgba(20, 75, 145, 0.12);
+  border-color: #c8ddf8;
+}
+
+/* Notification Icon — mirrors .course-icon */
+.notification-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 9px;
+  background: #eaf2ff;
+  color: #0866d6;
+  font-size: 19px;
+  transition: transform 0.3s ease;
+}
+
+.notification-item:nth-child(4n+2) .notification-icon {
+  background: #fff3df;
+  color: #ff9915;
+}
+
+.notification-item:nth-child(4n+3) .notification-icon {
+  background: #e2f8f2;
+  color: #00a88f;
+}
+
+.notification-item:nth-child(4n+4) .notification-icon {
+  background: #ffebe7;
+  color: #f34d3b;
+}
+
+.notification-item:hover .notification-icon {
+  transform: scale(1.1) rotate(-4deg);
+}
+
+/* Notification Text — mirrors .course-list-text */
+.notification-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-text p {
+  margin: 0 0 5px;
   font-size: 13px;
-  color: #315579;
-  padding-top: 2px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: #17375e;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.notification-indicator {
-  width: 4px;
-  min-height: 38px;
-  border-radius: 5px;
+.notification-text small {
+  font-size: 11px;
+  color: #8492a6;
 }
 
-.notification-item p {
+/* Arrow — mirrors .course-arrow */
+.notification-arrow {
+  color: #8da2bc;
+  font-size: 20px;
+  transition: transform 0.3s ease;
+}
+
+.notification-item:hover .notification-arrow {
+  transform: translateX(4px);
+  color: #0866d6;
+}
+
+.notification-empty {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: #59677b;
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #8492a6;
 }
 
 /* Tablet */
