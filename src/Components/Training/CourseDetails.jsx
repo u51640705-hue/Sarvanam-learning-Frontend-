@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 
 import { markVideoCompleted } from "../../Utils/trainingVideoStorage";
 import { api } from "../../Utils/api";
@@ -88,6 +88,8 @@ function CourseDetails() {
   // Route is /courses/:courseName (App.js) - value may be a course ID or a title.
   const { courseName } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedVideoId = searchParams.get("videoId") || "";
 
   const decodedCourse = decodeURIComponent(courseName || "");
   const course =
@@ -173,7 +175,18 @@ function CourseDetails() {
                 (video.courseTitle && video.courseTitle === course))
           );
 
-          setVideos(sortVideosFIFO(publishedVideos));
+          const sortedVideos = sortVideosFIFO(publishedVideos);
+          setVideos(sortedVideos);
+
+          // Deep link from search results: open the requested video directly.
+          if (requestedVideoId) {
+            const requestedVideo = sortedVideos.find(
+              (video) => video.id === requestedVideoId
+            );
+            if (requestedVideo) {
+              setSelectedVideo(requestedVideo);
+            }
+          }
 
           setCompletedVideoIds(
             completedData
@@ -202,7 +215,7 @@ function CourseDetails() {
     return () => {
       mounted = false;
     };
-  }, [course]);
+  }, [course, requestedVideoId]);
 
   const courseTitle = courseInfo?.title || course;
   const details = COURSE_DETAILS[courseTitle];

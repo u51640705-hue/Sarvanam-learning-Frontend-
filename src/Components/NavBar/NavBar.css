@@ -73,6 +73,133 @@
   flex-shrink: 0;
 }
 
+/* Search wrap + results dropdown (matched to the search box design) */
+.nav-bar .search-box-wrap {
+  position: relative;
+}
+
+.nav-bar .search-input-wrap {
+  position: relative;
+  display: block;
+}
+
+.nav-bar .search-box input {
+  padding-right: 32px;
+}
+
+.nav-bar .search-clear-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #36648B;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.nav-bar .search-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  min-width: min(320px, 92vw);
+  max-width: 92vw;
+  max-height: 50vh;
+  overflow-y: auto;
+  background-color: #ffffff;
+  color: #17375e;
+  border: 1px solid #d7e3f0;
+  border-radius: 6px;
+  box-shadow: 0 4px 18px rgba(30, 65, 110, 0.15);
+  z-index: 1000;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.nav-bar .search-results-count {
+  margin: 0;
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #36648B;
+}
+
+.nav-bar .search-results-message {
+  margin: 0;
+  padding: 16px 12px;
+  font-size: 14px;
+  color: #5b6b7f;
+  text-align: center;
+}
+
+.nav-bar .search-result-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #eef2f7;
+  padding: 8px 10px;
+  cursor: pointer;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.nav-bar .search-result-item:last-child {
+  border-bottom: none;
+}
+
+.nav-bar .search-result-item.highlighted {
+  background-color: #eaf2ff;
+}
+
+.nav-bar .search-result-thumb {
+  width: 64px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 4px;
+  background-color: #000000;
+  flex-shrink: 0;
+}
+
+.nav-bar .search-result-thumb-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.nav-bar .search-result-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nav-bar .search-result-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #17375e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-bar .search-result-meta {
+  font-size: 12px;
+  color: #5b6b7f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* User and chat button */
 .nav-bar .user-area {
   display: flex;
