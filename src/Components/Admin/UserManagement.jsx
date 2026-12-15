@@ -1,6 +1,8 @@
 
 import React, { useEffect, useState } from "react";
 import { api } from "../../Utils/api";
+import SearchInput from "../SearchInput/SearchInput";
+import { fuzzyFilterSort } from "../../Utils/fuzzySearch";
 
 import "./UserManagement.css";
 
@@ -23,6 +25,13 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(5);
+
+  // Show at most 5 rows per batch; reset whenever search/filter changes
+  // (clearing search restores the first 5 default rows).
+  useEffect(() => {
+    setVisibleCount(5);
+  }, [search, roleFilter]);
 
   const loadUsers = async () => {
     try {
@@ -148,14 +157,15 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
     }
   };
 
-  const filteredUsers = users.filter((user) => {
-    const matchesSearch = (user.username || "")
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    const matchesRole =
-      roleFilter === "All" || user.role === roleFilter;
-    return matchesSearch && matchesRole;
-  });
+  const roleFilteredUsers = users.filter(
+    (user) => roleFilter === "All" || user.role === roleFilter
+  );
+  const filteredUsers = fuzzyFilterSort(
+    roleFilteredUsers,
+    search,
+    (user) => user.username || "",
+    (user) => [user.name || "", user.email || ""]
+  );
 
   return (
     <main className="user-management">
@@ -317,11 +327,11 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
           </div>
 
           <div className="um-filters">
-            <input
-              type="search"
+            <SearchInput
               placeholder="Search username..."
+              ariaLabel="Search users"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={setSearch}
             />
 
             <select
@@ -351,7 +361,7 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
 
             <tbody>
               {filteredUsers.length > 0 ? (
-                filteredUsers.map((user) => (
+                filteredUsers.slice(0, visibleCount).map((user) => (
                   <tr key={user.id}>
                     <td>
                       <div className="um-user-name">
@@ -420,6 +430,18 @@ function UserManagement({ onBack, currentUsername = "admin" }) {
             </tbody>
           </table>
         </div>
+
+        {filteredUsers.length > visibleCount && (
+          <div className="um-load-more-wrap">
+            <button
+              type="button"
+              className="um-load-more"
+              onClick={() => setVisibleCount((v) => v + 5)}
+            >
+              Load More ({filteredUsers.length - visibleCount} more)
+            </button>
+          </div>
+        )}
       </section>
     </main>
   );

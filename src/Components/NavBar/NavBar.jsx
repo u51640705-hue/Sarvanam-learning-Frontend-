@@ -1,15 +1,31 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { IoSearchCircle, IoChatbubbles, IoMenu } from "react-icons/io5";
+import { IoChatbubbles, IoMenu } from "react-icons/io5";
 import { api } from "../../Utils/api";
+import SearchInput from "../SearchInput/SearchInput";
 import "./NavBar.css";
+
+// Backend paginated shape: { results, total, limit, offset, hasMore }.
+// Falls back to a bare array for older/other responses.
+function unwrapPage(data) {
+  if (Array.isArray(data)) {
+    return { results: data, total: data.length };
+  }
+  const list = data?.results || [];
+  return {
+    results: list,
+    total: typeof data?.total === "number" ? data.total : list.length,
+  };
+}
 
 function NavBar({ username, onLogout, onMenuClick }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(-1);
@@ -18,43 +34,86 @@ function NavBar({ username, onLogout, onMenuClick }) {
   const inputRef = useRef(null);
   const requestIdRef = useRef(0);
 
-  // Debounced server-side search (~300ms). Queries under 2 characters never
-  // call the API (strict rule). Stale responses are discarded via requestIdRef.
+  // Server-side search in batches of 5. Empty query fetches the first 5
+  // default (recent) videos; queries of 2+ chars are debounced ~300ms and
+  // fuzzy-searched server-side. Stale responses are discarded via requestIdRef.
   useEffect(() => {
+    if (!open) return;
     const trimmed = query.trim();
+    const requestId = ++requestIdRef.current;
 
-    if (trimmed.length < 2) {
+    if (trimmed.length === 1) {
       setResults([]);
+      setTotal(0);
       setLoading(false);
       setError("");
       setHighlighted(-1);
       return;
     }
 
-    const requestId = ++requestIdRef.current;
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try {
-        const data = await api.getTrainingVideos({ search: trimmed });
-        if (requestIdRef.current !== requestId) return;
-        const list = Array.isArray(data) ? data : [];
-        setResults(list);
-        setError("");
-        setHighlighted(list.length > 0 ? 0 : -1);
-      } catch (err) {
-        if (requestIdRef.current !== requestId) return;
-        setResults([]);
-        setHighlighted(-1);
-        setError("Search failed. Please try again.");
-      } finally {
-        if (requestIdRef.current === requestId) {
-          setLoading(false);
+    const isDefault = trimmed.length === 0;
+    const timer = setTimeout(
+      async () => {
+        setLoading(true);
+        try {
+          const data = await api.getTrainingVideos(
+            isDefault
+              ? { limit: 5, offset: 0 }
+              : { search: trimmed, limit: 5, offset: 0 }
+          );
+          if (requestIdRef.current !== requestId) return;
+          const page = unwrapPage(data);
+          setResults(page.results);
+          setTotal(page.total);
+          setError("");
+          setHighlighted(page.results.length > 0 ? 0 : -1);
+        } catch (err) {
+          if (requestIdRef.current !== requestId) return;
+          setResults([]);
+          setTotal(0);
+          setHighlighted(-1);
+          setError("Search failed. Please try again.");
+        } finally {
+          if (requestIdRef.current === requestId) {
+            setLoading(false);
+          }
         }
-      }
-    }, 300);
+      },
+      isDefault ? 0 : 300
+    );
 
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, open]);
+
+  const loadMore = async () => {
+    if (loading || loadingMore || results.length >= total) return;
+    const trimmed = query.trim();
+    if (trimmed.length === 1) return;
+    const requestId = ++requestIdRef.current;
+    setLoadingMore(true);
+    try {
+      const data = await api.getTrainingVideos(
+        trimmed
+          ? { search: trimmed, limit: 5, offset: results.length }
+          : { limit: 5, offset: results.length }
+      );
+      if (requestIdRef.current !== requestId) return;
+      const page = unwrapPage(data);
+      setResults((prev) => {
+        const seen = new Set(prev.map((v) => v.id));
+        return [...prev, ...page.results.filter((v) => !seen.has(v.id))];
+      });
+      setTotal(page.total);
+      setError("");
+    } catch (err) {
+      if (requestIdRef.current !== requestId) return;
+      setError("Search failed. Please try again.");
+    } finally {
+      if (requestIdRef.current === requestId) {
+        setLoadingMore(false);
+      }
+    }
+  };
 
   // Close the results panel on outside click.
   useEffect(() => {
@@ -140,56 +199,43 @@ function NavBar({ username, onLogout, onMenuClick }) {
 
           <div className="search-box-wrap" ref={searchRef}>
             <div className="search-box">
-              <span className="search-input-wrap">
-                <input
-                  ref={inputRef}
-                  type="search"
-                  name="search"
-                  id="search"
-                  placeholder="Search"
-                  aria-label="Search videos"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setOpen(true);
-                  }}
-                  onFocus={() => setOpen(true)}
-                  onKeyDown={handleKeyDown}
-                />
-                {query && (
-                  <button
-                    type="button"
-                    className="search-clear-btn"
-                    aria-label="Clear search"
-                    onClick={clearSearch}
-                  >
-                    ×
-                  </button>
-                )}
-              </span>
-              <IoSearchCircle className="search-icon" />
+              <SearchInput
+                id="search"
+                name="search"
+                placeholder="Search"
+                ariaLabel="Search videos"
+                value={query}
+                onChange={(value) => {
+                  setQuery(value);
+                  setOpen(true);
+                }}
+                onClear={clearSearch}
+                onFocus={() => setOpen(true)}
+                onKeyDown={handleKeyDown}
+                inputRef={inputRef}
+              />
             </div>
 
             {open && (
               <div className="search-results" role="listbox" aria-label="Video search results">
-                {!query.trim() ? (
-                  <p className="search-results-message">
-                    Type a video title, course or lesson to search.
-                  </p>
-                ) : query.trim().length < 2 ? (
+                {query.trim().length === 1 ? (
                   <p className="search-results-message">
                     Type at least 2 characters to search.
                   </p>
                 ) : loading ? (
-                  <p className="search-results-message">Searching…</p>
+                  <p className="search-results-message">
+                    {query.trim() ? "Searching…" : "Loading…"}
+                  </p>
                 ) : error ? (
                   <p className="search-results-message">{error}</p>
                 ) : results.length === 0 ? (
-                  <p className="search-results-message">No videos found</p>
+                  <p className="search-results-message">No matching results found</p>
                 ) : (
                   <>
                     <p className="search-results-count">
-                      {results.length} {results.length === 1 ? "result" : "results"}
+                      {query.trim()
+                        ? `${total} ${total === 1 ? "result" : "results"}`
+                        : "Recent videos"}
                     </p>
                     {results.map((video, index) => (
                     <button
@@ -230,6 +276,16 @@ function NavBar({ username, onLogout, onMenuClick }) {
                       </span>
                     </button>
                     ))}
+                    {results.length < total && (
+                      <button
+                        type="button"
+                        className="search-load-more"
+                        onClick={loadMore}
+                        disabled={loadingMore || loading}
+                      >
+                        {loadingMore ? "Loading…" : "Load More"}
+                      </button>
+                    )}
                   </>
                 )}
               </div>

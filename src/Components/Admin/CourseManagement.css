@@ -548,3 +548,28 @@
     margin-top: 8px;
   }
 }
+
+/* Load More (max 5 rows per batch) */
+.cm-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 14px 0 18px;
+}
+
+.cm-load-more {
+  height: 42px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #36648b;
+  background: #ffffff;
+  border: 1px solid #d7e3f0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cm-load-more:hover {
+  background: #eaf2ff;
+  border-color: #9db8d2;
+}

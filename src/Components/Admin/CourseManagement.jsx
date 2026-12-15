@@ -1,6 +1,8 @@
 
 import React, { useEffect, useState } from "react";
 import { api } from "../../Utils/api";
+import SearchInput from "../SearchInput/SearchInput";
+import { fuzzyFilterSort } from "../../Utils/fuzzySearch";
 
 import "./CourseManagement.css";
 
@@ -26,6 +28,13 @@ function CourseManagement({ onBack, role = "Learner" }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(5);
+
+  // Show at most 5 rows per batch; reset whenever search/filter changes
+  // (clearing search restores the first 5 default rows).
+  useEffect(() => {
+    setVisibleCount(5);
+  }, [search, statusFilter]);
 
   // Lesson form state
   const [lessonForm, setLessonForm] = useState({ title: "", description: "" });
@@ -276,14 +285,15 @@ function CourseManagement({ onBack, role = "Learner" }) {
     }
   };
 
-  const filteredCourses = courses.filter((course) => {
-    const matchesSearch = (course.title || "")
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    const matchesStatus =
-      statusFilter === "All" || course.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const statusFilteredCourses = courses.filter(
+    (course) => statusFilter === "All" || course.status === statusFilter
+  );
+  const filteredCourses = fuzzyFilterSort(
+    statusFilteredCourses,
+    search,
+    (course) => course.title || "",
+    (course) => [course.description || ""]
+  );
 
   const getTrainerName = (trainerId) => {
     if (!trainerId) return "Unassigned";
@@ -554,11 +564,11 @@ function CourseManagement({ onBack, role = "Learner" }) {
           </div>
 
           <div className="cm-filters">
-            <input
-              type="search"
+            <SearchInput
               placeholder="Search course title..."
+              ariaLabel="Search courses"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={setSearch}
             />
 
             <select
@@ -586,7 +596,7 @@ function CourseManagement({ onBack, role = "Learner" }) {
 
             <tbody>
               {filteredCourses.length > 0 ? (
-                filteredCourses.map((course) => (
+                filteredCourses.slice(0, visibleCount).map((course) => (
                   <tr key={course.id}>
                     <td>
                       <div className="cm-course-title">
@@ -647,6 +657,18 @@ function CourseManagement({ onBack, role = "Learner" }) {
             </tbody>
           </table>
         </div>
+
+        {filteredCourses.length > visibleCount && (
+          <div className="cm-load-more-wrap">
+            <button
+              type="button"
+              className="cm-load-more"
+              onClick={() => setVisibleCount((v) => v + 5)}
+            >
+              Load More ({filteredCourses.length - visibleCount} more)
+            </button>
+          </div>
+        )}
       </section>
     </main>
   );

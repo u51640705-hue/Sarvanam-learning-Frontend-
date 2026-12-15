@@ -58,17 +58,18 @@
 .nav-bar .search-box input {
   width: 280px;
   height: 42px;
-  padding: 8px 12px;
+  padding: 8px 32px 8px 12px;
   font-size: 16px;
-  border: none;
+  border: 1px solid #d7e3f0;
   border-radius: 6px;
   box-sizing: border-box;
   outline: none;
 }
 
-/* Search icon */
+/* Search icon — shared SearchInput size (22px), white on the NavBar */
 .nav-bar .search-icon {
-  font-size: 34px;
+  font-size: 22px;
+  color: #ffffff;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -87,18 +88,29 @@
   padding-right: 32px;
 }
 
-.nav-bar .search-clear-btn {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
+.nav-bar .search-load-more {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 10px;
   border: none;
+  border-top: 1px solid #eef2f7;
   background: transparent;
-  color: #36648B;
-  font-size: 18px;
-  line-height: 1;
+  color: #36648b;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
   cursor: pointer;
-  padding: 2px 4px;
+  box-sizing: border-box;
+}
+
+.nav-bar .search-load-more:hover:not(:disabled) {
+  background-color: #eaf2ff;
+}
+
+.nav-bar .search-load-more:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .nav-bar .search-results {
