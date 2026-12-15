@@ -17,6 +17,7 @@ import NewSupportIssue from "./Components/Admin/NewSupportIssue";
 import CourseDetails from "./Components/Training/CourseDetails";
 import UpcomingLessonDetail from "./Components/Dashboard/UpcomingLessonDetail";
 import Login from "./Components/Login/Login";
+import SqlHelper from "./Components/SqlHelper/SqlHelper";
 
 import "./App.css";
 
@@ -111,6 +112,16 @@ function NewIssueLayout({ username, onLogout }) {
     <div className="app">
       <NavBar username={username} onLogout={onLogout} />
       <NewSupportIssue />
+    </div>
+  );
+}
+
+// SQL Helper Layout
+function SqlHelperLayout({ username, onLogout }) {
+  return (
+    <div className="app">
+      <NavBar username={username} onLogout={onLogout} />
+      <SqlHelper />
     </div>
   );
 }
@@ -319,6 +330,23 @@ function App() {
               <Navigate to="/login" replace />
             ) : canAccessTrainingManagement ? (
               <NewIssueLayout
+                username={loggedInUser}
+                onLogout={handleLogout}
+              />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* SQL Helper (ADMIN/TRAINER only) */}
+        <Route
+          path="/sql"
+          element={
+            !loggedInUser ? (
+              <Navigate to="/login" replace />
+            ) : canAccessTrainingManagement ? (
+              <SqlHelperLayout
                 username={loggedInUser}
                 onLogout={handleLogout}
               />

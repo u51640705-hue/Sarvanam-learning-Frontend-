@@ -1,0 +1,11 @@
+.sql-helper {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.sql-helper-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+}

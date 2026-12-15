@@ -31,6 +31,8 @@ function SlideBar({ role = "Learner", isOpen = false, onClose }) {
       navigate("/");
     } else if (item === "Administrator") {
       if (canManageTraining) navigate("/admin");
+    } else if (item === "SQL") {
+      if (canManageTraining) navigate("/sql");
     } else if (item === "Application Setup") {
       // Legacy item - map to General Setup or first course
       const target = courses.find(c => c.title === "General Setup") || courses[0];
@@ -50,6 +52,7 @@ function SlideBar({ role = "Learner", isOpen = false, onClose }) {
   const getActivePage = () => {
     if (location.pathname === "/") return "Dashboard";
     if (location.pathname === "/admin") return "Administrator";
+    if (location.pathname === "/sql") return "SQL";
 
     if (location.pathname.startsWith("/courses/")) {
       const course = location.pathname.split("/courses/")[1];
@@ -65,6 +68,7 @@ function SlideBar({ role = "Learner", isOpen = false, onClose }) {
   const staticMenuItems = [
     "Dashboard",
     "Administrator",
+    "SQL",
     "Application Setup",
     "Front Office",
     "Banquet",
@@ -95,6 +99,10 @@ function SlideBar({ role = "Learner", isOpen = false, onClose }) {
       <ul>
         {menuItems.map((item) => {
           if (item === "Administrator" && !canManageTraining) {
+            return null;
+          }
+
+          if (item === "SQL" && !canManageTraining) {
             return null;
           }
 
