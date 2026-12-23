@@ -1,253 +1,2004 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HMS Support Query Helper</title>
-<style>
-:root{color-scheme:light;--bg:#f3f6f5;--panel:#fff;--ink:#172923;--muted:#63736d;--line:#d8e1dd;--accent:#08745a;--soft:#e8f4ef;--code:#14231e;--codeink:#d9eee5;--warn:#8a5a00;--warnbg:#fff4d8;--shadow:0 8px 24px #18352a0b}
-:root[data-theme=dark]{color-scheme:dark;--bg:#101a16;--panel:#192720;--ink:#e5eee9;--muted:#9aada4;--line:#34463d;--accent:#66d1aa;--soft:#203c31;--code:#09120e;--codeink:#d9eee5;--warn:#f0c46a;--warnbg:#342b17;--shadow:0 8px 24px #0004}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}
-.app{max-width:1440px;margin:auto;padding:22px 20px 56px}
-.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}
-.brand h1{font:700 27px/1.2 Georgia,serif;margin:0 0 5px}.brand p{margin:0;color:var(--muted);max-width:760px}
-.top-actions{display:flex;gap:8px;align-items:center}.iconbtn,.secondary{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:9px 12px}
-.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
-.sidebar{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:var(--shadow)}
-.sidebar h2{font-size:14px;margin:0 0 8px}.field{margin:11px 0}.field label{display:block;color:var(--muted);font-size:12px;font-weight:650;margin-bottom:4px}
-input,select{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.smallnote{font-size:12px;color:var(--muted);margin:12px 0 0}
-.main{min-width:0}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}
-.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:9px 12px;font-weight:650;font-size:13px}
-.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-:root[data-theme=dark] .tabs button[aria-selected=true]{color:#092219}
-.report-search-wrap{position:relative;margin:0 0 14px}
-.report-search-wrap input{height:42px;padding:8px 32px 8px 12px;font-size:16px;border-radius:6px}
-.report-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--accent);font-size:18px;line-height:1;padding:2px 4px}
-.loadmore{display:block;margin:14px auto 0;border:1px solid var(--line);background:var(--panel);color:var(--accent);border-radius:6px;padding:10px 18px;font-weight:650;font-size:14px}
-.loadmore:hover{border-color:var(--accent)}
-.intro{color:var(--muted);margin:0 0 16px}
-.section-title{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:22px 0 9px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:left;color:var(--ink);box-shadow:var(--shadow);min-height:92px}
-.tile:hover,.tile[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.tile strong{display:block;font-size:14px;margin-bottom:4px}.tile span{display:block;color:var(--muted);font-size:12.5px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 0 13px;overflow:hidden;box-shadow:var(--shadow)}
-.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 15px 8px}
-.card h3{font-size:15px;margin:0}.card p{font-size:13px;color:var(--muted);margin:3px 0 0}
-.copy{flex:none;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700}
-.copy:hover{background:var(--accent);color:white}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;padding:4px 15px 10px}
-.filters label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
-pre{margin:0;background:var(--code);color:var(--codeink);padding:14px 15px;overflow:auto;font:12.5px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
-.pill{display:inline-block;background:var(--warnbg);color:var(--warn);padding:2px 8px;border-radius:99px;font-size:11px;margin:0 5px 5px 0}
-.notice{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 15px;font-size:13px}
-.notice.warning{background:var(--warnbg)}
-.empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted)}
-.settings{position:absolute;right:20px;top:72px;width:min(340px,calc(100vw - 40px));z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;box-shadow:0 15px 40px #0002}
-.settings[hidden]{display:none}.settings h2{font-size:15px;margin:0 0 8px}
-.footer{font-size:12px;color:var(--muted);margin-top:18px}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static}.topbar{align-items:flex-start}.app{padding:16px 12px 40px}}
-@media(max-width:520px){.topbar{flex-direction:column}.top-actions{align-self:flex-end}.cardhead{flex-direction:column}.copy{align-self:flex-start}.tabs{gap:5px}.tabs button{padding:8px 9px}}
-</style>
-</head>
-<body>
-<div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <h1>HMS Support Query Helper</h1>
-      <p>Investigate Front Office, Billing and POS support issues. Select a report, enter the details you have, then copy the read-only SQL to run manually in SQL Server.</p>
-    </div>
-    <div class="top-actions">
-      <button class="iconbtn" id="themeBtn" type="button" title="Toggle theme">◐ Theme</button>
-      <button class="iconbtn" id="settingsBtn" type="button" aria-expanded="false">⚙ Settings</button>
-    </div>
-    <section class="settings" id="settings" hidden>
-      <h2>Database settings</h2>
-      <div class="field"><label for="db">Database name</label><input id="db" value="Mahabir_Palace_Kathmandu"></div>
-      <div class="field"><label for="pc">Property code</label><input id="pc" value="MBPL"></div>
-      <div class="field"><label for="top">Maximum rows (1–500)</label><input id="top" type="number" min="1" max="500" value="50"></div>
-      <p class="smallnote">These settings are saved in this browser and applied to generated queries.</p>
-    </section>
-  </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>HMS Support Query Helper</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f3f6f5;
+        --panel: #fff;
+        --ink: #172923;
+        --muted: #63736d;
+        --line: #d8e1dd;
+        --accent: #08745a;
+        --soft: #e8f4ef;
+        --code: #14231e;
+        --codeink: #d9eee5;
+        --warn: #8a5a00;
+        --warnbg: #fff4d8;
+        --shadow: 0 8px 24px #18352a0b;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #101a16;
+        --panel: #192720;
+        --ink: #e5eee9;
+        --muted: #9aada4;
+        --line: #34463d;
+        --accent: #66d1aa;
+        --soft: #203c31;
+        --code: #09120e;
+        --codeink: #d9eee5;
+        --warn: #f0c46a;
+        --warnbg: #342b17;
+        --shadow: 0 8px 24px #0004;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      .app {
+        max-width: 1440px;
+        margin: auto;
+        padding: 22px 20px 56px;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        margin-bottom: 20px;
+      }
+      .brand h1 {
+        font:
+          700 27px/1.2 Georgia,
+          serif;
+        margin: 0 0 5px;
+      }
+      .brand p {
+        margin: 0;
+        color: var(--muted);
+        max-width: 760px;
+      }
+      .top-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .iconbtn,
+      .secondary {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        border-radius: 9px;
+        padding: 9px 12px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 270px minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .sidebar {
+        position: sticky;
+        top: 12px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 15px;
+        box-shadow: var(--shadow);
+      }
+      .sidebar h2 {
+        font-size: 14px;
+        margin: 0 0 8px;
+      }
+      .field {
+        margin: 11px 0;
+      }
+      .field label {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+        margin-bottom: 4px;
+      }
+      input,
+      select {
+        width: 100%;
+        min-width: 0;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      input:focus,
+      select:focus,
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .smallnote {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 12px 0 0;
+      }
+      .main {
+        min-width: 0;
+      }
+      .tabs {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin: 0 0 16px;
+      }
+      .tabs button {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        border-radius: 8px;
+        padding: 9px 12px;
+        font-weight: 650;
+        font-size: 13px;
+      }
+      .tabs button[aria-selected="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      :root[data-theme="dark"] .tabs button[aria-selected="true"] {
+        color: #092219;
+      }
+      .report-search-wrap {
+        position: relative;
+        margin: 0 0 14px;
+      }
+      .report-search-wrap input {
+        height: 42px;
+        padding: 8px 32px 8px 12px;
+        font-size: 16px;
+        border-radius: 6px;
+      }
+      .report-clear {
+        position: absolute;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: var(--accent);
+        font-size: 18px;
+        line-height: 1;
+        padding: 2px 4px;
+      }
+      .loadmore {
+        display: block;
+        margin: 14px auto 0;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--accent);
+        border-radius: 6px;
+        padding: 10px 18px;
+        font-weight: 650;
+        font-size: 14px;
+      }
+      .loadmore:hover {
+        border-color: var(--accent);
+      }
+      .intro {
+        color: var(--muted);
+        margin: 0 0 16px;
+      }
+      .section-title {
+        font-size: 12px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 22px 0 9px;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 10px;
+      }
+      .tile {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 13px;
+        text-align: left;
+        color: var(--ink);
+        box-shadow: var(--shadow);
+        min-height: 92px;
+      }
+      .tile:hover,
+      .tile[aria-pressed="true"] {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      .tile strong {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+      .tile span {
+        display: block;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin: 0 0 13px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .cardhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 15px 8px;
+      }
+      .card h3 {
+        font-size: 15px;
+        margin: 0;
+      }
+      .card p {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 3px 0 0;
+      }
+      .copy {
+        flex: none;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        background: transparent;
+        border-radius: 8px;
+        padding: 7px 11px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .copy:hover {
+        background: var(--accent);
+        color: white;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+        gap: 8px;
+        padding: 4px 15px 10px;
+      }
+      .filters label {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      pre {
+        margin: 0;
+        background: var(--code);
+        color: var(--codeink);
+        padding: 14px 15px;
+        overflow: auto;
+        font:
+          12.5px/1.6 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        white-space: pre;
+      }
+      .pill {
+        display: inline-block;
+        background: var(--warnbg);
+        color: var(--warn);
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-size: 11px;
+        margin: 0 5px 5px 0;
+      }
+      .notice {
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin: 0 0 15px;
+        font-size: 13px;
+      }
+      .notice.warning {
+        background: var(--warnbg);
+      }
+      .empty {
+        border: 1px dashed var(--line);
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .settings {
+        position: absolute;
+        right: 20px;
+        top: 72px;
+        width: min(340px, calc(100vw - 40px));
+        z-index: 5;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 15px;
+        box-shadow: 0 15px 40px #0002;
+      }
+      .settings[hidden] {
+        display: none;
+      }
+      .settings h2 {
+        font-size: 15px;
+        margin: 0 0 8px;
+      }
+      .footer {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 18px;
+      }
+      @media (max-width: 850px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          position: static;
+        }
+        .topbar {
+          align-items: flex-start;
+        }
+        .app {
+          padding: 16px 12px 40px;
+        }
+      }
+      @media (max-width: 520px) {
+        .topbar {
+          flex-direction: column;
+        }
+        .top-actions {
+          align-self: flex-end;
+        }
+        .cardhead {
+          flex-direction: column;
+        }
+        .copy {
+          align-self: flex-start;
+        }
+        .tabs {
+          gap: 5px;
+        }
+        .tabs button {
+          padding: 8px 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <h1>HMS Support Query Helper</h1>
+          <p>
+            Investigate Front Office, Billing and POS support issues. Select a
+            report, enter the details you have, then copy the read-only SQL to
+            run manually in SQL Server.
+          </p>
+        </div>
+        <div class="top-actions">
+          <button
+            class="iconbtn"
+            id="themeBtn"
+            type="button"
+            title="Toggle theme"
+          >
+            ◐ Theme
+          </button>
+          <button
+            class="iconbtn"
+            id="settingsBtn"
+            type="button"
+            aria-expanded="false"
+          >
+            ⚙ Settings
+          </button>
+        </div>
+        <section class="settings" id="settings" hidden>
+          <h2>Database settings</h2>
+          <div class="field">
+            <label for="db">Database name</label
+            ><input id="db" value="Mahabir_Palace_Kathmandu" />
+          </div>
+          <div class="field">
+            <label for="pc">Property code</label><input id="pc" value="MBPL" />
+          </div>
+          <div class="field">
+            <label for="top">Maximum rows (1–500)</label
+            ><input id="top" type="number" min="1" max="500" value="50" />
+          </div>
+          <p class="smallnote">
+            These settings are saved in this browser and applied to generated
+            queries.
+          </p>
+        </section>
+      </header>
 
-  <div class="layout">
-    <aside class="sidebar">
-      <h2>Search details</h2>
-      <div class="field"><label for="reg">Registration number</label><input id="reg" placeholder="e.g. SS100600000565"></div>
-      <div class="field"><label for="res">Reservation number</label><input id="res" placeholder="e.g. MBPL6990"></div>
-      <div class="field"><label for="room">Room number</label><input id="room" placeholder="e.g. 205"></div>
-      <div class="field"><label for="bill">POS / bill number</label><input id="bill" placeholder="Bill number"></div>
-      <div class="field"><label for="date">Business date</label><input id="date" type="date"></div>
-      <div class="field"><label for="guest">Guest / booking name</label><input id="guest" placeholder="Guest name"></div>
-      <div class="field"><label for="group">Group name</label><input id="group" placeholder="Group name"></div>
-      <div class="field"><label for="outlet">POS outlet</label><input id="outlet" placeholder="Restaurant / outlet"></div>
-      <div class="field"><label for="table">POS table number</label><input id="table" placeholder="Table number"></div>
-      <div class="field"><label for="search">Search text / voucher no.</label><input id="search" placeholder="Error text, voucher no."></div>
-      <p class="smallnote">Only fields needed by a report are used. Blank values remain clear placeholders in SQL. Database and property are configured in Settings.</p>
-    </aside>
+      <div class="layout">
+        <aside class="sidebar">
+          <h2>Search details</h2>
+          <div class="field">
+            <label for="reg">Registration number</label
+            ><input id="reg" placeholder="e.g. SS100600000565" />
+          </div>
+          <div class="field">
+            <label for="res">Reservation number</label
+            ><input id="res" placeholder="e.g. MBPL6990" />
+          </div>
+          <div class="field">
+            <label for="room">Room number</label
+            ><input id="room" placeholder="e.g. 205" />
+          </div>
+          <div class="field">
+            <label for="bill">POS / bill number</label
+            ><input id="bill" placeholder="Bill number" />
+          </div>
+          <div class="field">
+            <label for="date">Business date</label
+            ><input id="date" type="date" />
+          </div>
+          <div class="field">
+            <label for="guest">Guest / booking name</label
+            ><input id="guest" placeholder="Guest name" />
+          </div>
+          <div class="field">
+            <label for="group">Group name</label
+            ><input id="group" placeholder="Group name" />
+          </div>
+          <div class="field">
+            <label for="outlet">POS outlet</label
+            ><input id="outlet" placeholder="Restaurant / outlet" />
+          </div>
+          <div class="field">
+            <label for="table">POS table number</label
+            ><input id="table" placeholder="Table number" />
+          </div>
+          <div class="field">
+            <label for="search">Search text / voucher no.</label
+            ><input id="search" placeholder="Error text, voucher no." />
+          </div>
+          <p class="smallnote">
+            Only fields needed by a report are used. Blank values remain clear
+            placeholders in SQL. Database and property are configured in
+            Settings.
+          </p>
+        </aside>
 
-    <main class="main">
-      <div class="report-search-wrap">
-        <input id="reportSearch" type="search" placeholder="Search reports by title or keyword (e.g. chekout, kot prnt)" aria-label="Search reports">
-        <button id="reportClear" class="report-clear" type="button" aria-label="Clear search" hidden>×</button>
+        <main class="main">
+          <div class="report-search-wrap">
+            <input
+              id="reportSearch"
+              type="search"
+              placeholder="Search reports by title or keyword (e.g. checkout, kot print)"
+              aria-label="Search reports"
+            />
+            <button
+              id="reportClear"
+              class="report-clear"
+              type="button"
+              aria-label="Clear search"
+              hidden
+            >
+              ×
+            </button>
+          </div>
+          <nav class="tabs" id="tabs" aria-label="Query sections"></nav>
+          <div id="content"></div>
+          <p class="footer">
+            Read-only helper: generated reports use SELECT statements. No query
+            is executed from this page. Check your database schema and review
+            each query before running it.
+          </p>
+        </main>
       </div>
-      <nav class="tabs" id="tabs" aria-label="Query sections"></nav>
-      <div id="content"></div>
-      <p class="footer">Read-only helper: generated reports use SELECT statements. No query is executed from this page. Check your database schema and review each query before running it.</p>
-    </main>
-  </div>
-</div>
-<script>
-"use strict";
-const $ = id => document.getElementById(id);
-const inputIds = ["db","pc","top","reg","res","room","bill","date","guest","group","outlet","table","search"];
-const labels = {reg:"registration number",res:"reservation number",room:"room number",bill:"POS/bill number",date:"business date",guest:"guest name",group:"group name",outlet:"POS outlet",table:"POS table number",search:"search text"};
-const state = {tab:"Dashboard", selected:null, reportQuery:"", visible:5};
-function val(k){return ($(k)?.value || "").trim();}
-function sqlStr(s){return "'" + String(s).replace(/'/g,"''") + "'";}
-function q(k){return val(k) ? sqlStr(val(k)) : "'<"+(labels[k]||k)+">'";}
-function like(k){return val(k) ? "'%"+val(k).replace(/'/g,"''")+"%'" : "'%<"+(labels[k]||k)+">%'";}
-function topN(){return Math.max(1,Math.min(500,parseInt(val("top"),10)||50));}
-function head(sql){return "USE ["+(val("db")||"Mahabir_Palace_Kathmandu").replace(/]/g,"]]")+"];\nGO\n\n"+sql;}
-function prop(){return "propertyCode = "+sqlStr(val("pc")||"MBPL");}
-function dateDecl(){return "DECLARE @bd DATE = "+(val("date")?sqlStr(val("date")):"(SELECT TOP 1 accountingDate FROM tbl_AccountingDate WHERE "+prop()+" AND ISNULL(isActive,'Y')='Y' AND ISNULL(isDeleted,'N')<>'Y' ORDER BY accountingDate DESC)")+";\n\n";}
-function day(col){return col+" >= @bd AND "+col+" < DATEADD(DAY,1,@bd)";}
-function where(parts){return parts.filter(Boolean).length?"\nWHERE "+parts.filter(Boolean).join("\n  AND "):"";}
-function field(k,label=labels[k]){return {key:k,label};}
-function report(title,desc,needs,build,tags=[]){return {title,desc,needs,build,tags};}
-function fuzzyWords(s){return (s||"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);}
-function damerau(a,b){const al=a.length,bl=b.length;if(!al)return bl;if(!bl)return al;const d=Array.from({length:al+1},(_,i)=>Array.from({length:bl+1},(_,j)=>i===0?j:j===0?i:0));for(let i=1;i<=al;i++){for(let j=1;j<=bl;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}}return d[al][bl];}
-function isSubseq(n,h){let i=0;for(const c of h){if(c===n[i])i++;if(i===n.length)return true;}return i===n.length;}
-function tokenRankH(token,words){let best=Infinity;for(const w of words){if(w===token)return 0;if(w.startsWith(token))best=Math.min(best,1);else if(w.includes(token))best=Math.min(best,2);else if(token.length>=2){const al=token.length>8?2:1;if(Math.abs(w.length-token.length)<=al&&damerau(token,w)<=al)best=Math.min(best,3);else if(token.length>=3&&w.length>token.length&&isSubseq(token,w))best=Math.min(best,3);}}return best;}
-function scoreReport(query,r,cat){const tokens=query.toLowerCase().trim().split(/\s+/).filter(Boolean);let mx=0,sum=0,ts=0;const tw=fuzzyWords(r.title),ow=[...fuzzyWords(r.desc),...fuzzyWords((r.tags||[]).join(" ")),...fuzzyWords(cat)];for(const t of tokens){const tr=tokenRankH(t,tw),orr=tokenRankH(t,ow),rank=Math.min(tr,orr);if(!isFinite(rank))return null;mx=Math.max(mx,rank);sum+=rank;ts+=isFinite(tr)?tr:3;}return{mx,sum,ts};}
-function loadMoreBtn(total){if(state.visible>=total)return null;const b=document.createElement("button");b.type="button";b.className="loadmore";b.textContent="Load More ("+(total-state.visible)+" more)";b.onclick=()=>{state.visible+=5;render();};return b;}
-const reports = {
-"Guest Trace":[
- report("Guest stay overview","Registration, reservation, guest status and stay dates.",["reg"],()=>`SELECT registrationNumber, reservationNumber, bookingName, groupName, guestStatus,\n       checkInDate, checkOutDate, totalNights, numberOfGuest, accountingDate, createdDate\nFROM tbl_RegistrationMaster\nWHERE registrationNumber = ${q("reg")};`),
- report("Guest and room details","Room-wise guest records for the registration.",["reg"],()=>`SELECT registrationNumber, roomNumber, guestName, guestStatus, groupName,\n       checkInDate, checkOutDate, isGroupPrimaryGuest, propertyCode\nFROM tbl_GuestDetail\nWHERE registrationNumber = ${q("reg")}\n  AND ISNULL(isDeleted,'N') <> 'Y'\nORDER BY roomNumber;`),
- report("Room rate master","Rate type, discount and agreed rate per room.",["reg"],()=>`SELECT roomNumber, roomCategoryName, rateTypeName, discountType, discount,\n       roomRateFor, roomRateValue, isActive, isDeleted, createdDate\nFROM tbl_RoomRateMaster\nWHERE registrationNumber = ${q("reg")}\nORDER BY roomNumber, createdDate;`),
- report("Nightly tariff lines","Room, meal, tax and service charge per night.",["reg"],()=>`SELECT m.roomNumber, m.rateTypeName, d.roomTariff, d.mealTariff,\n       d.roomTax, d.roomServiceCharge, d.accountingDate\nFROM tbl_RoomRateMaster m\nJOIN tbl_RoomRateDetail d ON d.roomRateMasterId = m.RoomRateMasterId\nWHERE m.registrationNumber = ${q("reg")}\nORDER BY m.roomNumber, d.accountingDate;`),
- report("Guest ledger","Posted ledger transactions for the guest.",["reg"],()=>`SELECT roomNumber, particularDescription, particularAmount, serviceChargeAmount,\n       taxAmount, accountingDate\nFROM tbl_GuestLedger\nWHERE registrationNumber = ${q("reg")}\nORDER BY accountingDate, roomNumber;`),
- report("Guest bill lines","Charges and POS bills posted to the guest bill.",["reg"],()=>`SELECT particulars, revenueCode, amount, posBillNumber, accountingDate, createdDate\nFROM tbl_GuestBillPostingDetail\nWHERE registrationNumber = ${q("reg")}\n  AND ISNULL(isDeleted,'N') <> 'Y'\nORDER BY createdDate;`),
- report("Guest bill totals","Bill totals, deposits, net amount and settlement status.",["reg"],()=>`SELECT guestBillNumber, roomNumber, totalRate, discountAllowance, totalTax,\n       totalDeposit, grandTotal, netAmount, isBillSettled, createdDate\nFROM tbl_GuestBillPosting\nWHERE registrationNumber = ${q("reg")}\n  AND ISNULL(isDeleted,'N') <> 'Y'\nORDER BY createdDate;`),
- report("Guest-related table counts","Find which known FO and billing tables contain this registration.",["reg"],()=>`DECLARE @reg NVARCHAR(50) = ${q("reg")};\nSELECT 'tbl_RegistrationMaster' AS table_name, COUNT(*) AS rows_found FROM tbl_RegistrationMaster WHERE registrationNumber=@reg\nUNION ALL SELECT 'tbl_GuestDetail', COUNT(*) FROM tbl_GuestDetail WHERE registrationNumber=@reg\nUNION ALL SELECT 'tbl_FOMaster', COUNT(*) FROM tbl_FOMaster WHERE registrationNumber=@reg\nUNION ALL SELECT 'tbl_RoomRateMaster', COUNT(*) FROM tbl_RoomRateMaster WHERE registrationNumber=@reg\nUNION ALL SELECT 'tbl_RoomRateDetail', COUNT(*) FROM tbl_RoomRateDetail WHERE registrationNumber=@reg\nUNION ALL SELECT 'tbl_RoomRatePosting', COUNT(*) FROM tbl_RoomRatePosting WHERE registrationNumber=@reg\nUNION ALL SELECT 'tbl_GuestBillPosting', COUNT(*) FROM tbl_GuestBillPosting WHERE registrationNumber=@reg\nUNION ALL SELECT 'tbl_GuestBillPostingDetail', COUNT(*) FROM tbl_GuestBillPostingDetail WHERE registrationNumber=@reg\nUNION ALL SELECT 'tbl_GuestLedger', COUNT(*) FROM tbl_GuestLedger WHERE registrationNumber=@reg;`)
-],
-"Dashboard":[
- report("Checkout not completing","Inspect registration, guest rows, bill settlement and room status before diagnosing.",["reg","room"],()=>`SELECT registrationNumber, reservationNumber, guestStatus, checkInDate, checkOutDate, createdDate\nFROM tbl_RegistrationMaster\nWHERE registrationNumber = ${q("reg")};\n\nSELECT registrationNumber, roomNumber, guestStatus, checkInDate, checkOutDate, isDeleted\nFROM tbl_GuestDetail\nWHERE registrationNumber = ${q("reg")}\n  AND (${q("room")} = '<room number>' OR roomNumber = ${q("room")});\n\nSELECT guestBillNumber, roomNumber, grandTotal, netAmount, isBillSettled, createdDate\nFROM tbl_GuestBillPosting\nWHERE registrationNumber = ${q("reg")}\nORDER BY createdDate DESC;\n\nSELECT roomNumber, roomStatus, roomDate, status, roomAvailability, createdDate\nFROM tbl_RoomStatusInformation\nWHERE roomNumber = ${q("room")}\nORDER BY rowId DESC;`,["FO","Checkout"]),
- report("Room still occupied after checkout","Check whether guest status, bill settlement and room-status history disagree.",["reg","room"],()=>`SELECT registrationNumber, roomNumber, guestStatus, checkInDate, checkOutDate, isDeleted\nFROM tbl_GuestDetail\nWHERE registrationNumber = ${q("reg")}\nORDER BY roomNumber;\n\nSELECT guestBillNumber, roomNumber, grandTotal, netAmount, isBillSettled, createdDate\nFROM tbl_GuestBillPosting\nWHERE registrationNumber = ${q("reg")}\nORDER BY createdDate DESC;\n\nSELECT TOP ${topN()} roomNumber, roomStatus, roomDate, fromDate, toDate,\n       status, roomAvailability, createdDate\nFROM tbl_RoomStatusInformation\nWHERE roomNumber = ${q("room")}\nORDER BY rowId DESC;`,["FO","High priority"]),
- report("Guest still appearing In-House","Check the guest detail and registration status together.",["reg"],()=>`SELECT registrationNumber, reservationNumber, guestStatus, checkInDate, checkOutDate\nFROM tbl_RegistrationMaster\nWHERE registrationNumber = ${q("reg")};\n\nSELECT registrationNumber, roomNumber, guestName, guestStatus, checkInDate, checkOutDate, isDeleted\nFROM tbl_GuestDetail\nWHERE registrationNumber = ${q("reg")}\nORDER BY roomNumber;`,["FO"]),
- report("Room status mismatch","Compare latest room status history with the guest currently assigned to the room.",["room"],()=>`SELECT TOP ${topN()} roomNumber, roomStatus, roomDate, fromDate, toDate,\n       status, roomAvailability, createdDate\nFROM tbl_RoomStatusInformation\nWHERE roomNumber = ${q("room")}\nORDER BY rowId DESC;\n\nSELECT registrationNumber, roomNumber, guestName, guestStatus, checkInDate, checkOutDate\nFROM tbl_GuestDetail\nWHERE roomNumber = ${q("room")}\n  AND ISNULL(isDeleted,'N') <> 'Y'\nORDER BY checkInDate DESC;`,["FO"]),
- report("Guest details missing at checkout","Check registration header, guest detail and FO master rows.",["reg"],()=>`SELECT * FROM tbl_RegistrationMaster WHERE registrationNumber = ${q("reg")};\n\nSELECT * FROM tbl_GuestDetail WHERE registrationNumber = ${q("reg")};\n\nSELECT * FROM tbl_FOMaster WHERE registrationNumber = ${q("reg")};`,["FO"]),
- report("Room charges missing from bill","Compare nightly room-rate posting, daily posting and guest bill lines.",["reg"],()=>`SELECT roomNumber, accountingDate, totalRoomRate, totalMealRate, roomTax, roomServiceCharge, createdDate\nFROM tbl_RoomRatePosting\nWHERE registrationNumber = ${q("reg")}\nORDER BY accountingDate, roomNumber;\n\nSELECT roomNumber, accountingDate, perDayCharge, rate, localRate, tax, serviceCharge, revenueCode\nFROM tbl_DailyPosting\nWHERE registrationNumber = ${q("reg")}\nORDER BY accountingDate, roomNumber;\n\nSELECT particulars, revenueCode, amount, accountingDate, createdDate\nFROM tbl_GuestBillPostingDetail\nWHERE registrationNumber = ${q("reg")}\nORDER BY createdDate;`,["Billing"]),
- report("Lost / missing guest bill","Check bill header, bill detail and ledger for the registration.",["reg"],()=>`SELECT * FROM tbl_GuestBillPosting WHERE registrationNumber = ${q("reg")} ORDER BY createdDate DESC;\n\nSELECT * FROM tbl_GuestBillPostingDetail WHERE registrationNumber = ${q("reg")} ORDER BY createdDate;\n\nSELECT * FROM tbl_GuestLedger WHERE registrationNumber = ${q("reg")} ORDER BY accountingDate;`,["Billing"]),
- report("Group checkout / transferred bill","Check all guest rooms, bill records and POS-to-FO transfers.",["reg"],()=>`SELECT registrationNumber, roomNumber, guestName, guestStatus, groupName, isGroupPrimaryGuest\nFROM tbl_GuestDetail\nWHERE registrationNumber = ${q("reg")}\nORDER BY roomNumber;\n\nSELECT guestBillNumber, roomNumber, grandTotal, netAmount, isBillSettled, createdDate\nFROM tbl_GuestBillPosting\nWHERE registrationNumber = ${q("reg")}\nORDER BY createdDate;\n\nSELECT billNumber, outletName, registrationNumber, roomNumber, paymentMode, billSettlementAmount, createdDate\nFROM tbl_POSToFOSettlement\nWHERE registrationNumber = ${q("reg")}\nORDER BY createdDate;`,["FO","Group"]),
- report("Deposit missing / incorrect","Check reservation deposit and guest billing deposit records.",["reg","res"],()=>`SELECT * FROM tbl_ReservationDeposit WHERE reservationNumber = ${q("res")} ORDER BY createdDate;\n\nSELECT roomNumber, voucherNumber, revenueCode, amount, status, billNumberSettle, createdDate\nFROM tbl_GuestBillingDeposit\nWHERE registrationNumber = ${q("reg")}\n  AND ISNULL(isDeleted,'N') <> 'Y'\nORDER BY createdDate;`,["Billing"]),
- report("Departures on business date","Find in-house guests due to depart on the selected business date.",["date"],()=>dateDecl()+`SELECT registrationNumber, roomNumber, guestName, guestStatus, checkInDate, checkOutDate\nFROM tbl_GuestDetail\nWHERE ${prop()}\n  AND guestStatus = 'In House'\n  AND ${day("checkOutDate")}\n  AND ISNULL(isDeleted,'N') <> 'Y'\nORDER BY roomNumber;`,["FO"]),
- report("KOT pending / not settled","Inspect order header and status for the selected registration or table.",["reg"],()=>`SELECT TOP ${topN()} takeOrderId, kotNumber, outletName, tableNumber, stewardName,\n       roomNumber, totalPrice, kotStatus, billStatus, transferStatus, isKOTSettled,\n       isCancelled, accountingDate\nFROM tbl_TakeOrder\nWHERE registrationNumber = ${q("reg")}\nORDER BY takeOrderId DESC;`,["POS"]),
- report("KOT / POS bill printing problem","Check print queue, order and bill records. Queue columns may vary by installation.",["bill"],()=>`SELECT TOP ${topN()} Id, printType, PrinterName, QueueDate, printStatus,\n       billNumber, roomNumber, registrationNumber, callCount\nFROM tbl_PrintQueue\nWHERE billNumber = ${q("bill")}\nORDER BY Id DESC;\n\nSELECT billNumber, outletName, tableNumber, registrationNumber, roomNumber,\n       billStatus, isBillSettled, createdDate\nFROM tbl_PosBillPosting\nWHERE billNumber = ${q("bill")};`,["POS","Printing"]),
- report("Duplicate POS orders","Look for repeated order headers for a table on the selected business date.",["table","date"],()=>dateDecl()+`SELECT tableNumber, outletName, kotNumber, COUNT(*) AS repeated_rows,\n       MIN(takeOrderId) AS first_order_id, MAX(takeOrderId) AS last_order_id\nFROM tbl_TakeOrder\nWHERE ${prop()}\n  AND tableNumber = ${q("table")}\n  AND ${day("accountingDate")}\nGROUP BY tableNumber, outletName, kotNumber\nHAVING COUNT(*) > 1\nORDER BY last_order_id DESC;`,["POS"]),
- report("POS bill settlement problem","Compare POS bill header with settlement records.",["bill"],()=>`SELECT billNumber, outletName, tableNumber, registrationNumber, roomNumber,\n       totalPrice, totalServiceCharge, totalTax, netAmount, billStatus, isBillSettled, createdDate\nFROM tbl_PosBillPosting\nWHERE billNumber = ${q("bill")};\n\nSELECT billNumber, outletName, netAmount, billSettlementAmount, dueAmount,\n       billSettlementBy, billSettlementDate, isBillSettled, billStatus\nFROM tbl_PosBillSettlement\nWHERE billNumber = ${q("bill")};`,["POS","Billing"])
-],
-"Front Office":[
- report("Business date","Show the active accounting date.",[],()=>`SELECT TOP 5 accountingDate, propertyCode, isActive, isDeleted\nFROM tbl_AccountingDate\nORDER BY accountingDate DESC;`),
- report("Check-in / registration record","Registration header for a guest stay.",["reg"],()=>`SELECT * FROM tbl_RegistrationMaster WHERE registrationNumber = ${q("reg")};`),
- report("Reservation record","Reservation details before and after check-in.",["res"],()=>`SELECT * FROM tbl_RegistrationMasterTemp WHERE reservationNumber = ${q("res")};`),
- report("Rooms in a registration","Room-wise guest detail.",["reg"],()=>`SELECT * FROM tbl_GuestDetail WHERE registrationNumber = ${q("reg")} ORDER BY roomNumber;`),
- report("Stay summary (FO master)","Room type, plan, rate and stay details.",["reg"],()=>`SELECT roomNumber, roomType, roomCategoryName, planName, roomRate, roomVAT,\n       roomSCH, planRate, paxCount, checkInDate, checkoutDate, accountingDate\nFROM tbl_FOMaster\nWHERE registrationNumber = ${q("reg")}\nORDER BY roomNumber;`),
- report("Occupancy on a date","Guest and room occupancy records for a business date.",["date"],()=>dateDecl()+`SELECT registrationNumber, roomNumber, checkInDate, checkOutDate, numberOfGuest,\n       mealPlanName, guestClassification, companyProfile\nFROM tbl_FOOccupancyData\nWHERE ${prop()} AND ${day("accountingDate")}\nORDER BY roomNumber;`),
- report("Room status history","Newest status rows for a room.",["room"],()=>`SELECT TOP ${topN()} roomNumber, roomStatus, roomDate, fromDate, toDate,\n       status, roomAvailability, createdDate\nFROM tbl_RoomStatusInformation\nWHERE roomNumber = ${q("room")}\nORDER BY rowId DESC;`),
- report("Guests blocking room-rate posting","In-house guests leaving on the selected date.",["date"],()=>dateDecl()+`SELECT registrationNumber, roomNumber, checkInDate, checkOutDate\nFROM tbl_GuestDetail\nWHERE ${prop()} AND guestStatus = 'In House'\n  AND ${day("checkOutDate")}\nORDER BY roomNumber;`)
-],
-"Billing":[
- report("Daily room posting","Nightly room charges per room.",["reg"],()=>`SELECT roomNumber, accountingDate, perDayCharge, rate, localRate, tax,\n       serviceCharge, revenueCode, isTxnMerged, isTxnSplitted\nFROM tbl_DailyPosting\nWHERE registrationNumber = ${q("reg")}\nORDER BY accountingDate, roomNumber;`),
- report("Room rate posting","Room-rate postings for a registration.",["reg"],()=>`SELECT roomNumber, accountingDate, totalRoomRate, totalMealRate, roomTax,\n       roomServiceCharge, createdDate\nFROM tbl_RoomRatePosting\nWHERE registrationNumber = ${q("reg")}\nORDER BY accountingDate, roomNumber;`),
- report("Guest bill totals","Final bill amounts by registration.",["reg"],()=>`SELECT guestBillNumber, roomNumber, totalRate, discountAllowance, totalTax,\n       totalDeposit, grandTotal, netAmount, isBillSettled, createdDate\nFROM tbl_GuestBillPosting\nWHERE registrationNumber = ${q("reg")}\nORDER BY createdDate;`),
- report("Final bill detail","Bill detail by registration.",["reg"],()=>`SELECT BillNumber, roomNumber, totalRate, discountAllowance, totalActualAmount,\n       totalServiceCharge, taxableAmount, totalTax, totalDeposit, grandTotal,\n       paidOut, netAmount, isExtra, accountingDate\nFROM tbl_BillDetail\nWHERE registrationNumber = ${q("reg")}\nORDER BY BillNumber;`),
- report("Deposits","Reservation and guest deposits.",["res","reg"],()=>`SELECT * FROM tbl_ReservationDeposit WHERE reservationNumber = ${q("res")};\n\nSELECT roomNumber, voucherNumber, revenueCode, amount, status, transactionRoom,\n       vRoomNumber, billNumberSettle, createdDate\nFROM tbl_GuestBillingDeposit\nWHERE registrationNumber = ${q("reg")}\nORDER BY createdDate;`),
- report("Discounts and allowances","Discounts applied to a registration.",["reg"],()=>`SELECT roomNumber, revenueCode, billNumber, discountAmount, vat, serviceCharge, createdDate\nFROM tbl_GuestBillingDiscountAllowance\nWHERE registrationNumber = ${q("reg")}\nORDER BY createdDate;`),
- report("Night balance by date","Night-audit balance rows for a business date.",["date"],()=>dateDecl()+`SELECT TOP ${topN()} nightBalanceId, particularDescription, particularAmount,\n       serviceChargeAmount, taxAmount, billNumberSettle, accountingDate\nFROM tbl_NightBalance\nWHERE ${day("accountingDate")}\nORDER BY nightBalanceId DESC;`)
-],
-"POS":[
- report("POS bill by number","Restaurant bill header and settlement status.",["bill"],()=>`SELECT billNumber, outletName, tableNumber, stewardName, registrationNumber, roomNumber,\n       totalPrice, totalServiceCharge, totalTax, netAmount, billStatus, isBillSettled,\n       accountingDate, createdDate\nFROM tbl_PosBillPosting\nWHERE billNumber = ${q("bill")};`),
- report("POS bills of a guest","POS bills linked to a registration.",["reg"],()=>`SELECT billNumber, outletName, roomNumber, totalPrice, totalServiceCharge, totalTax,\n       netAmount, billStatus, isBillSettled, accountingDate, createdDate\nFROM tbl_PosBillPosting\nWHERE registrationNumber = ${q("reg")}\nORDER BY createdDate;`),
- report("POS settlement","Settlement information for a bill.",["bill"],()=>`SELECT billNumber, outletName, netAmount, billSettlementAmount, dueAmount,\n       billSettlementBy, billSettlementDate, isBillSettled, billStatus,\n       registrationNumber, roomNumber\nFROM tbl_PosBillSettlement\nWHERE billNumber = ${q("bill")};`),
- report("Charged to room","POS bills transferred to FO for a guest.",["reg"],()=>`SELECT billNumber, outletName, roomNumber, paymentMode, totalPrice, totalTax,\n       totalServiceCharge, discount, billSettlementAmount, accountingDate, createdDate\nFROM tbl_POSToFOSettlement\nWHERE registrationNumber = ${q("reg")}\nORDER BY createdDate;`),
- report("Orders for a guest","KOT/order headers linked to a registration.",["reg"],()=>`SELECT TOP ${topN()} takeOrderId, kotNumber, outletName, tableNumber, stewardName,\n       roomNumber, totalPrice, grandTotal, kotStatus, billStatus, transferStatus,\n       isKOTSettled, isCancelled, accountingDate\nFROM tbl_TakeOrder\nWHERE registrationNumber = ${q("reg")}\nORDER BY takeOrderId DESC;`),
- report("KOT items by bill","Order items associated with the bill's order id.",["bill"],()=>`SELECT TOP ${topN()} *\nFROM tbl_KOTOrderItems\nWHERE takeOrderId IN (SELECT takeOrderId FROM tbl_PosBillPosting WHERE billNumber = ${q("bill")});`),
- report("POS bill detail lines","Item lines posted on a POS bill.",["bill"],()=>`SELECT TOP ${topN()} kotNumber, itemName, quantity, rate, value,\n       discountAmount, serviceChargeAmount, taxAmount, netAmount, itemStatus\nFROM tbl_PosBillPostingDetail\nWHERE billNumber = ${q("bill")}\nORDER BY posBillPostingDetailId;`),
- report("Print queue","Recent print jobs for a bill.",["bill"],()=>`SELECT TOP ${topN()} Id, printType, PrinterName, QueueDate, printStatus,\n       billNumber, roomNumber, registrationNumber, callCount\nFROM tbl_PrintQueue\nWHERE billNumber = ${q("bill")}\nORDER BY Id DESC;`),
- report("Restaurant table status","Check the status of one POS table.",["table"],()=>`SELECT restaurantName, tableNumber, classificationName,\n       ISNULL(tableStatus,'Available') AS tableStatus\nFROM tbl_RestaurantMaster\nWHERE ${prop()} AND tableNumber = ${q("table")}\nORDER BY restaurantName;`)
-],
-"Finance & Stock":[
- report("Finance vouchers by date","Finance transaction headers for a date.",["date"],()=>dateDecl()+`SELECT TOP ${topN()} transactionDate, transactionType, VoucherNumber, billNumber,\n       amount, totalDebit, totalCredit, status, accountingDate\nFROM tbl_FinanceTransaction\nWHERE ${prop()} AND ${day("accountingDate")}\nORDER BY financeTransactionId DESC;`),
- report("Voucher lines","Debit and credit details for a voucher number.",["search"],()=>`SELECT voucherNumber, accountName, revenueCode, description, billNumber,\n       currency, debitAmount, creditAmount, netAmount, transactionDate\nFROM tbl_FinanceTransactionDetail\nWHERE voucherNumber = ${q("search")}\nORDER BY financeTransactionDetailId;`),
- report("Find chart of account","Search account names.",["search"],()=>`SELECT accountCode, fullName, accountType, glType, status\nFROM tbl_ChartOfAccounts\nWHERE fullName LIKE ${like("search")}\nORDER BY accountCode;`),
- report("Store issues by date","Inventory issue transactions for a date.",["date"],()=>dateDecl()+`SELECT TOP ${topN()} IssueId, BatchNumber, TransactionDate, StoreId, ItemId,\n       Quantity, Rate, reference, fn_isPosted, fn_voucherNumber\nFROM tbl_SecondaryIssue\nWHERE ${prop()} AND ${day("TransactionDate")}\nORDER BY IssueId DESC;`),
- report("Find vendor","Search vendor master by name.",["search"],()=>`SELECT vendorCode, fullName, vendorType, city, telephone, status, closingBalanceAmount\nFROM tbl_VendorMaster\nWHERE fullName LIKE ${like("search")}\nORDER BY fullName;`)
-],
-"Users & Logs":[
- report("Users","User accounts and access indicators. Password fields are not selected.",[],()=>`SELECT TOP ${topN()} userId, userName, userGroup, userAccessLevel, isPosUser,\n       maxDiscountAllowed, lastLogin, isCurrentlyLoggedIn, loginAttempts\nFROM tbl_User\nORDER BY userName;`),
- report("Roles of a user","Find roles assigned to a username.",["search"],()=>`SELECT u.userName, ur.RoleId\nFROM tbl_ApplicationUserRoles ur\nJOIN tbl_User u ON u.userId = ur.UserId\nWHERE u.userName = ${q("search")};`),
- report("Latest login logs","Recent login attempts and reasons.",[],()=>`SELECT TOP ${topN()} createdDate, logType, logStatus, reason, iP, BrowserName\nFROM tbl_LoginLogs\nORDER BY createdDate DESC;`),
- report("Activity timeline","Recent application activity.",[],()=>`SELECT TOP ${topN()} activityDate, activityUser, module, activity, referenceNo\nFROM tbl_ActivityLog\nORDER BY rowId DESC;`),
- report("Activity for registration","Activity records mentioning a registration.",["reg"],()=>`SELECT activityDate, activityUser, module, activity, referenceNo\nFROM tbl_ActivityLog\nWHERE referenceNo = ${q("reg")}\nORDER BY rowId DESC;`),
- report("CBMS queue","Tax integration queue status.",[],()=>`SELECT TOP ${topN()} billNumber, queueDate, queueStatus, billType, cbmsRemarks\nFROM tbl_CBMSQueue\nORDER BY queueDate DESC;`),
- report("XML integration log","Recent integration request references, excluding XML body.",[],()=>`SELECT TOP ${topN()} logrefId, referenceNo, requestFrom\nFROM tbl_XMLLogData\nORDER BY logrefId DESC;`)
-],
-"Errors & Tools":[
- report("Latest application errors","Start here when a page or action fails.",[],()=>`SELECT TOP ${topN()} rowId, createdDate, errorPage, errorMsg\nFROM tbl_ErrorLogs\nORDER BY rowId DESC;`),
- report("Full detail of latest error","Includes the error detail / stack trace.",[],()=>`SELECT TOP ${topN()} rowId, createdDate, errorPage, errorDetails\nFROM tbl_ErrorLogs\nORDER BY rowId DESC;`),
- report("Search error message","Find error rows containing a phrase.",["search"],()=>`SELECT TOP ${topN()} rowId, createdDate, errorPage, errorMsg\nFROM tbl_ErrorLogs\nWHERE errorMsg LIKE ${like("search")}\nORDER BY rowId DESC;`),
- report("Stored procedures containing text","Search stored procedure definitions for a table, column or message.",["search"],()=>`SELECT OBJECT_SCHEMA_NAME(object_id) AS schema_name,\n       OBJECT_NAME(object_id) AS procedure_name\nFROM sys.sql_modules\nWHERE definition LIKE ${like("search")}\nORDER BY procedure_name;`),
- report("Inspect table columns","Use a known table name to inspect its columns without selecting table data.",["search"],()=>`SELECT c.column_id, c.name AS column_name, TYPE_NAME(c.user_type_id) AS data_type,\n       c.max_length, c.is_nullable\nFROM sys.columns c\nWHERE c.object_id = OBJECT_ID(${q("search")})\nORDER BY c.column_id;`),
- report("Newest rows of a known table","Use only a trusted table name; check schema before running.",["search"],()=>`-- Replace the placeholder with a verified table name before running.\nSELECT TOP ${topN()} *\nFROM <verified_schema_and_table>\nORDER BY rowId DESC;`)
-]
-};
-const tabs = ["Dashboard","Guest Trace","Front Office","Billing","POS","Finance & Stock","Users & Logs","Errors & Tools"];
-function save(){try{const s={};inputIds.forEach(k=>s[k]=val(k));localStorage.setItem("hms-helper-settings",JSON.stringify(s));}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem("hms-helper-settings")||"{}");inputIds.forEach(k=>{if(typeof s[k]==="string" && $(k))$(k).value=s[k];});}catch(e){}}
-function card(r){const el=document.createElement("section");el.className="card";const h=document.createElement("div");h.className="cardhead";const l=document.createElement("div");const title=document.createElement("h3");title.textContent=r.title;const desc=document.createElement("p");desc.textContent=r.desc;l.append(title,desc);const b=document.createElement("button");b.className="copy";b.type="button";b.textContent="Copy SQL";h.append(l,b);el.append(h);
- if(r.needs.length){const f=document.createElement("div");f.className="filters";r.needs.forEach(k=>{const w=document.createElement("div"),lab=document.createElement("label"),inp=document.createElement("input");lab.textContent=labels[k];inp.value=val(k);inp.placeholder=labels[k];inp.type=k==="date"?"date":"text";inp.addEventListener("input",()=>{$(k).value=inp.value;save();renderCode();});w.append(lab,inp);f.append(w);});el.append(f);}
- const code=document.createElement("code"),pre=document.createElement("pre");pre.append(code);el.append(pre);
- function renderCode(){code.textContent=head(r.build());const missing=r.needs.filter(k=>!val(k));b.dataset.sql=code.textContent;b.title=missing.length?"Fill the required details in the left panel or above the query.":"Copy generated SQL";}
- renderCode();b.addEventListener("click",()=>copy(b.dataset.sql,b));return el;}
-function copy(text,btn){const original=btn.textContent;const done=()=>{btn.textContent="Copied";setTimeout(()=>btn.textContent=original,1200);};if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(done,()=>fallback(text,done));}else fallback(text,done);}
-function fallback(text,done){const t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();try{document.execCommand("copy");done();}catch(e){alert("Copy failed. Select and copy the SQL manually.");}t.remove();}
-function render(){const nav=$("tabs"),content=$("content");nav.replaceChildren();tabs.forEach(name=>{const b=document.createElement("button");b.textContent=name;b.type="button";b.setAttribute("aria-selected",String(state.tab===name));b.onclick=()=>{state.tab=name;state.visible=5;state.reportQuery="";const rs=$("reportSearch");if(rs)rs.value="";const rc=$("reportClear");if(rc)rc.hidden=true;render();};nav.append(b);});content.replaceChildren();
- const query=state.reportQuery.trim();
- if(query){
-  const all=[];Object.entries(reports).forEach(([cat,list])=>list.forEach(r=>all.push({cat,r})));
-  const scored=all.map(x=>({...x,score:scoreReport(query,x.r,x.cat)})).filter(x=>x.score).sort((a,b)=>(a.score.mx-b.score.mx)||(a.score.sum-b.score.sum)||(a.score.ts-b.score.ts));
-  const p=document.createElement("p");p.className="intro";p.textContent=scored.length?scored.length+" matching "+(scored.length===1?"report":"reports"):"";content.append(p);
-  if(!scored.length){const e=document.createElement("div");e.className="empty";e.textContent="No matching results found";content.append(e);return;}
-  const grid=document.createElement("div");grid.className="tiles";scored.slice(0,state.visible).forEach(({cat,r})=>{const b=document.createElement("button");b.className="tile";b.type="button";const s1=document.createElement("strong");s1.textContent=r.title;const s2=document.createElement("span");s2.textContent=r.desc+" • "+cat;b.append(s1,s2);b.onclick=()=>{state.selected=r;renderSelected();};grid.append(b);});content.append(grid);
-  const lm=loadMoreBtn(scored.length);if(lm)content.append(lm);
-  return;
- }
- if(state.tab==="Dashboard"){const p=document.createElement("p");p.className="intro";p.textContent="Choose the support issue closest to the client's problem. These reports are investigation starting points, not automatic fixes.";content.append(p);
- const groups=[["Front Office",["Checkout not completing","Room still occupied after checkout","Guest still appearing In-House","Room status mismatch","Guest details missing at checkout","Room charges missing from bill","Lost / missing guest bill","Group checkout / transferred bill","Deposit missing / incorrect","Departures on business date"]],["POS & Printing",["KOT pending / not settled","KOT / POS bill printing problem","Duplicate POS orders","POS bill settlement problem"]]];
- let shown=0;groups.forEach(([name,names])=>{const h=document.createElement("h2");h.className="section-title";h.textContent=name;content.append(h);const grid=document.createElement("div");grid.className="tiles";names.forEach(n=>{if(shown>=state.visible)return;const r=reports.Dashboard.find(x=>x.title===n);if(!r)return;shown++;const b=document.createElement("button");b.className="tile";b.type="button";const strong=document.createElement("strong");strong.textContent=r.title;const span=document.createElement("span");span.textContent=r.desc;b.append(strong,span);b.onclick=()=>{state.selected=r;renderSelected();};grid.append(b);});content.append(grid);});
- const notice=document.createElement("div");notice.className="notice warning";notice.style.marginTop="18px";notice.textContent="Important: Old support tickets contain case-specific manual database changes. This helper deliberately does not generate UPDATE or DELETE statements. Verify the records and escalate before any data correction.";content.append(notice);const totalTiles=groups.reduce((n,g)=>n+g[1].length,0);const dlm=loadMoreBtn(totalTiles);if(dlm)content.append(dlm);
- if(state.selected){content.append(document.createElement("hr"));content.append(card(state.selected));}
- return;}
- const list=reports[state.tab]||[];const intro=document.createElement("p");intro.className="intro";intro.textContent=state.tab==="Guest Trace"?"Follow one registration from check-in through room charges, ledger and final bill.":"Choose a query and fill in the required search details.";content.append(intro);
- if(state.tab==="Errors & Tools"){const n=document.createElement("div");n.className="notice";n.textContent="For unknown errors, first capture the latest error row and its full detail. Use the procedure search only after identifying the relevant table, column or error phrase.";content.append(n);}
- list.slice(0,state.visible).forEach(r=>content.append(card(r)));const lm2=loadMoreBtn(list.length);if(lm2)content.append(lm2);
-}
-function renderSelected(){const content=$("content");content.querySelectorAll(".card").forEach(x=>x.remove());content.append(card(state.selected));}
-$("settingsBtn").addEventListener("click",()=>{const p=$("settings");p.hidden=!p.hidden;$("settingsBtn").setAttribute("aria-expanded",String(!p.hidden));});
-document.addEventListener("click",e=>{if(!$("settings").hidden&&!$("settings").contains(e.target)&&e.target!==$("settingsBtn")){$("settings").hidden=true;$("settingsBtn").setAttribute("aria-expanded","false");}});
-$("themeBtn").addEventListener("click",()=>{const dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("hms-helper-theme",dark?"dark":"light");});
-try{const t=localStorage.getItem("hms-helper-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}
-inputIds.forEach(k=>$(k).addEventListener("input",()=>{save();render();}));
-let reportTimer=null;
-$("reportSearch").addEventListener("input",e=>{clearTimeout(reportTimer);$("reportClear").hidden=!e.target.value;reportTimer=setTimeout(()=>{state.reportQuery=e.target.value;state.visible=5;render();},150);});
-$("reportClear").addEventListener("click",()=>{const inp=$("reportSearch");inp.value="";state.reportQuery="";state.visible=5;$("reportClear").hidden=true;render();inp.focus();});
-load();render();
-</script>
-</body>
+    </div>
+
+    <script>
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+      const inputIds = [
+        "db",
+        "pc",
+        "top",
+        "reg",
+        "res",
+        "room",
+        "bill",
+        "date",
+        "guest",
+        "group",
+        "outlet",
+        "table",
+        "search",
+      ];
+      const labels = {
+        reg: "registration number",
+        res: "reservation number",
+        room: "room number",
+        bill: "POS/bill number",
+        date: "business date",
+        guest: "guest name",
+        group: "group name",
+        outlet: "POS outlet",
+        table: "POS table number",
+        search: "search text",
+      };
+
+      const state = {
+        tab: "Dashboard",
+        selected: null,
+        reportQuery: "",
+        visible: 5,
+      };
+
+      function val(k) {
+        return ($(k)?.value || "").trim();
+      }
+      function sqlStr(s) {
+        return "'" + String(s).replace(/'/g, "''") + "'";
+      }
+      function q(k) {
+        return val(k) ? sqlStr(val(k)) : "'<" + (labels[k] || k) + ">'";
+      }
+      function like(k) {
+        return val(k)
+          ? "'%" + val(k).replace(/'/g, "''") + "%'"
+          : "'%<" + (labels[k] || k) + ">%'";
+      }
+      function topN() {
+        return Math.max(1, Math.min(500, parseInt(val("top"), 10) || 50));
+      }
+      function head(sql) {
+        return (
+          "USE [" +
+          (val("db") || "Mahabir_Palace_Kathmandu").replace(/]/g, "]]") +
+          "];\nGO\n\n" +
+          sql
+        );
+      }
+      function prop() {
+        return "propertyCode = " + sqlStr(val("pc") || "MBPL");
+      }
+      function dateDecl() {
+        return (
+          "DECLARE @bd DATE = " +
+          (val("date")
+            ? sqlStr(val("date"))
+            : "(SELECT TOP 1 accountingDate FROM tbl_AccountingDate WHERE " +
+              prop() +
+              " AND ISNULL(isActive,'Y')='Y' AND ISNULL(isDeleted,'N')<>'Y' ORDER BY accountingDate DESC)") +
+          ";\n\n"
+        );
+      }
+      function day(col) {
+        return col + " >= @bd AND " + col + " < DATEADD(DAY,1,@bd)";
+      }
+      function where(parts) {
+        return parts.filter(Boolean).length
+          ? "\nWHERE " + parts.filter(Boolean).join("\n  AND ")
+          : "";
+      }
+      function report(title, desc, needs, build, tags = []) {
+        return { title, desc, needs, build, tags };
+      }
+
+      function fuzzyWords(s) {
+        return (s || "")
+          .toLowerCase()
+          .split(/[^a-z0-9]+/)
+          .filter(Boolean);
+      }
+      function damerau(a, b) {
+        const al = a.length,
+          bl = b.length;
+        if (!al) return bl;
+        if (!bl) return al;
+        const d = Array.from({ length: al + 1 }, (_, i) =>
+          Array.from({ length: bl + 1 }, (_, j) =>
+            i === 0 ? j : j === 0 ? i : 0,
+          ),
+        );
+        for (let i = 1; i <= al; i++) {
+          for (let j = 1; j <= bl; j++) {
+            const c = a[i - 1] === b[j - 1] ? 0 : 1;
+            d[i][j] = Math.min(
+              d[i - 1][j] + 1,
+              d[i][j - 1] + 1,
+              d[i - 1][j - 1] + c,
+            );
+            if (
+              i > 1 &&
+              j > 1 &&
+              a[i - 1] === b[j - 2] &&
+              a[i - 2] === b[j - 1]
+            ) {
+              d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+            }
+          }
+        }
+        return d[al][bl];
+      }
+      function isSubseq(n, h) {
+        let i = 0;
+        for (const c of h) {
+          if (c === n[i]) i++;
+          if (i === n.length) return true;
+        }
+        return i === n.length;
+      }
+      function tokenRankH(token, words) {
+        let best = Infinity;
+        for (const w of words) {
+          if (w === token) return 0;
+          if (w.startsWith(token)) best = Math.min(best, 1);
+          else if (w.includes(token)) best = Math.min(best, 2);
+          else if (token.length >= 2) {
+            const al = token.length > 8 ? 2 : 1;
+            if (
+              Math.abs(w.length - token.length) <= al &&
+              damerau(token, w) <= al
+            )
+              best = Math.min(best, 3);
+            else if (
+              token.length >= 3 &&
+              w.length > token.length &&
+              isSubseq(token, w)
+            )
+              best = Math.min(best, 3);
+          }
+        }
+        return best;
+      }
+      function scoreReport(query, r, cat) {
+        const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        let mx = 0,
+          sum = 0,
+          ts = 0;
+        const tw = fuzzyWords(r.title);
+        const ow = [
+          ...fuzzyWords(r.desc),
+          ...fuzzyWords((r.tags || []).join(" ")),
+          ...fuzzyWords(cat),
+        ];
+        for (const t of tokens) {
+          const tr = tokenRankH(t, tw),
+            orr = tokenRankH(t, ow),
+            rank = Math.min(tr, orr);
+          if (!isFinite(rank)) return null;
+          mx = Math.max(mx, rank);
+          sum += rank;
+          ts += isFinite(tr) ? tr : 3;
+        }
+        return { mx, sum, ts };
+      }
+      function loadMoreBtn(total) {
+        if (state.visible >= total) return null;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "loadmore";
+        b.textContent = "Load More (" + (total - state.visible) + " more)";
+        b.onclick = () => {
+          state.visible += 5;
+          render();
+        };
+        return b;
+      }
+
+      const reports = {
+        /* =========================================================
+   GUEST TRACE
+========================================================= */
+        "Guest Trace": [
+          report(
+            "Guest stay overview",
+            "Registration, reservation, guest status and stay dates.",
+            ["reg"],
+            () => `SELECT registrationNumber, reservationNumber, bookingName, groupName, guestStatus,
+       checkInDate, checkOutDate, totalNights, numberOfGuest, accountingDate, createdDate
+FROM tbl_RegistrationMaster
+WHERE registrationNumber = ${q("reg")};`,
+          ),
+
+          report(
+            "Guest and room details",
+            "Room-wise guest records for the registration.",
+            ["reg"],
+            () => `SELECT registrationNumber, roomNumber, guestName, guestStatus, groupName,
+       checkInDate, checkOutDate, isGroupPrimaryGuest, propertyCode
+FROM tbl_GuestDetail
+WHERE registrationNumber = ${q("reg")}
+  AND ISNULL(isDeleted,'N') <> 'Y'
+ORDER BY roomNumber;`,
+          ),
+
+          report(
+            "Room rate master",
+            "Rate type, discount and agreed rate per room.",
+            ["reg"],
+            () => `SELECT roomNumber, roomCategoryName, rateTypeName, discountType, discount,
+       roomRateFor, roomRateValue, isActive, isDeleted, createdDate
+FROM tbl_RoomRateMaster
+WHERE registrationNumber = ${q("reg")}
+ORDER BY roomNumber, createdDate;`,
+          ),
+
+          report(
+            "Nightly tariff lines",
+            "Room, meal, tax and service charge per night.",
+            ["reg"],
+            () => `SELECT m.roomNumber, m.rateTypeName, d.roomTariff, d.mealTariff,
+       d.roomTax, d.roomServiceCharge, d.accountingDate
+FROM tbl_RoomRateMaster m
+JOIN tbl_RoomRateDetail d ON d.roomRateMasterId = m.RoomRateMasterId
+WHERE m.registrationNumber = ${q("reg")}
+ORDER BY m.roomNumber, d.accountingDate;`,
+          ),
+
+          report(
+            "Guest ledger",
+            "Posted ledger transactions for the guest.",
+            ["reg"],
+            () => `SELECT roomNumber, particularDescription, particularAmount, serviceChargeAmount,
+       taxAmount, accountingDate
+FROM tbl_GuestLedger
+WHERE registrationNumber = ${q("reg")}
+ORDER BY accountingDate, roomNumber;`,
+          ),
+
+          report(
+            "Guest bill lines",
+            "Charges and POS bills posted to the guest bill.",
+            ["reg"],
+            () => `SELECT particulars, revenueCode, amount, posBillNumber, accountingDate, createdDate
+FROM tbl_GuestBillPostingDetail
+WHERE registrationNumber = ${q("reg")}
+  AND ISNULL(isDeleted,'N') <> 'Y'
+ORDER BY createdDate;`,
+          ),
+
+          report(
+            "Guest bill totals",
+            "Bill totals, deposits, net amount and settlement status.",
+            ["reg"],
+            () => `SELECT guestBillNumber, roomNumber, totalRate, discountAllowance, totalTax,
+       totalDeposit, grandTotal, netAmount, isBillSettled, createdDate
+FROM tbl_GuestBillPosting
+WHERE registrationNumber = ${q("reg")}
+  AND ISNULL(isDeleted,'N') <> 'Y'
+ORDER BY createdDate;`,
+          ),
+
+          report(
+            "Guest-related table counts",
+            "Find which known FO and billing tables contain this registration.",
+            ["reg"],
+            () => `DECLARE @reg NVARCHAR(50) = ${q("reg")};
+SELECT 'tbl_RegistrationMaster' AS table_name, COUNT(*) AS rows_found FROM tbl_RegistrationMaster WHERE registrationNumber=@reg
+UNION ALL SELECT 'tbl_GuestDetail', COUNT(*) FROM tbl_GuestDetail WHERE registrationNumber=@reg
+UNION ALL SELECT 'tbl_FOMaster', COUNT(*) FROM tbl_FOMaster WHERE registrationNumber=@reg
+UNION ALL SELECT 'tbl_RoomRateMaster', COUNT(*) FROM tbl_RoomRateMaster WHERE registrationNumber=@reg
+UNION ALL SELECT 'tbl_RoomRateDetail', COUNT(*) FROM tbl_RoomRateDetail WHERE registrationNumber=@reg
+UNION ALL SELECT 'tbl_RoomRatePosting', COUNT(*) FROM tbl_RoomRatePosting WHERE registrationNumber=@reg
+UNION ALL SELECT 'tbl_GuestBillPosting', COUNT(*) FROM tbl_GuestBillPosting WHERE registrationNumber=@reg
+UNION ALL SELECT 'tbl_GuestBillPostingDetail', COUNT(*) FROM tbl_GuestBillPostingDetail WHERE registrationNumber=@reg
+UNION ALL SELECT 'tbl_GuestLedger', COUNT(*) FROM tbl_GuestLedger WHERE registrationNumber=@reg;`,
+          ),
+        ],
+
+        /* =========================================================
+   DASHBOARD
+========================================================= */
+        Dashboard: [
+          report(
+            "Checkout not completing",
+            "Inspect guest checkout, bill settlement, deposits, FO transactions, discounts, folio transfers and room clearance.",
+            ["reg", "room"],
+            () => `-- 1. Registration details
+SELECT *
+FROM tbl_RegistrationMaster
+WHERE registrationNumber = ${q("reg")};
+
+-- 2. All guest records for the selected room and registration
+SELECT *
+FROM tbl_GuestDetail
+WHERE registrationNumber = ${q("reg")}
+  AND roomNumber = ${q("room")}
+ORDER BY rowId DESC;
+
+-- 3. Guest bill posting and settlement / room-clearance status
+SELECT guestBillNumber, registrationNumber, roomNumber,
+       grandTotal, netAmount, isBillSettled,
+       isRoomCleared, isCleared, createdDate
+FROM tbl_GuestBillPosting
+WHERE registrationNumber = ${q("reg")}
+ORDER BY createdDate DESC;
+
+-- 4. Settlement records
+SELECT *
+FROM tbl_GuestBillSettlement
+WHERE registrationNumber = ${q("reg")};
+
+-- 5. Advance / deposit split records
+-- Inspect isActive and related transaction references
+SELECT *
+FROM tbl_GuestBillingDepositSplit
+WHERE registrationNumber = ${q("reg")};
+
+-- 6. FO transaction details
+-- Inspect miscellaneous charges, discounts and transaction active status
+SELECT *
+FROM vw_FOTxnDetail
+WHERE registrationNumber = ${q("reg")};
+
+-- 7. Discount / allowance records
+-- Inspect available active / inactive indicators
+SELECT *
+FROM tbl_GuestBillingDiscountAllowance
+WHERE registrationNumber = ${q("reg")};
+
+-- 8. Folio transfer header
+SELECT *
+FROM tbl_FolioTransfer
+WHERE registrationNumber = ${q("reg")};
+
+-- 9. Folio transfer details
+SELECT *
+FROM tbl_FolioTransferDetail
+WHERE registrationNumber = ${q("reg")};
+
+-- 10. Room status history
+SELECT TOP ${topN()} *
+FROM tbl_RoomStatusInformation
+WHERE roomNumber = ${q("room")}
+ORDER BY rowId DESC;`,
+            ["FO", "Checkout", "Deposit", "Discount", "Folio Transfer"],
+          ),
+
+          report(
+            "Room still occupied after checkout",
+            "Check whether guest status, bill settlement and room-status history disagree.",
+            ["reg", "room"],
+            () => `SELECT registrationNumber, roomNumber, guestStatus, checkInDate, checkOutDate, isDeleted
+FROM tbl_GuestDetail
+WHERE registrationNumber = ${q("reg")}
+ORDER BY roomNumber;
+
+SELECT guestBillNumber, roomNumber, grandTotal, netAmount, isBillSettled, isRoomCleared, isCleared, createdDate
+FROM tbl_GuestBillPosting
+WHERE registrationNumber = ${q("reg")}
+ORDER BY createdDate DESC;
+
+SELECT TOP ${topN()} roomNumber, roomStatus, roomDate, fromDate, toDate,
+       status, roomAvailability, createdDate
+FROM tbl_RoomStatusInformation
+WHERE roomNumber = ${q("room")}
+ORDER BY rowId DESC;`,
+            ["FO", "High priority"],
+          ),
+
+          report(
+            "Guest still appearing In-House",
+            "Check the guest detail and registration status together.",
+            ["reg"],
+            () => `SELECT registrationNumber, reservationNumber, guestStatus, checkInDate, checkOutDate
+FROM tbl_RegistrationMaster
+WHERE registrationNumber = ${q("reg")};
+
+SELECT registrationNumber, roomNumber, guestName, guestStatus, checkInDate, checkOutDate, isDeleted
+FROM tbl_GuestDetail
+WHERE registrationNumber = ${q("reg")}
+ORDER BY roomNumber;`,
+            ["FO"],
+          ),
+
+          report(
+            "Room status mismatch",
+            "Compare latest room status history with the guest currently assigned to the room.",
+            ["room"],
+            () => `SELECT TOP ${topN()} roomNumber, roomStatus, roomDate, fromDate, toDate,
+       status, roomAvailability, createdDate
+FROM tbl_RoomStatusInformation
+WHERE roomNumber = ${q("room")}
+ORDER BY rowId DESC;
+
+SELECT registrationNumber, roomNumber, guestName, guestStatus, checkInDate, checkOutDate
+FROM tbl_GuestDetail
+WHERE roomNumber = ${q("room")}
+  AND ISNULL(isDeleted,'N') <> 'Y'
+ORDER BY checkInDate DESC;`,
+            ["FO"],
+          ),
+
+          report(
+            "Guest details missing at checkout",
+            "Check registration header, guest detail and FO master rows.",
+            ["reg"],
+            () => `SELECT * FROM tbl_RegistrationMaster WHERE registrationNumber = ${q("reg")};
+
+SELECT * FROM tbl_GuestDetail WHERE registrationNumber = ${q("reg")};
+
+SELECT * FROM tbl_FOMaster WHERE registrationNumber = ${q("reg")};`,
+            ["FO"],
+          ),
+
+          report(
+            "Room charges missing from bill",
+            "Compare nightly room-rate posting, daily posting and guest bill lines.",
+            ["reg"],
+            () => `SELECT roomNumber, accountingDate, totalRoomRate, totalMealRate, roomTax, roomServiceCharge, createdDate
+FROM tbl_RoomRatePosting
+WHERE registrationNumber = ${q("reg")}
+ORDER BY accountingDate, roomNumber;
+
+SELECT roomNumber, accountingDate, perDayCharge, rate, localRate, tax, serviceCharge, revenueCode
+FROM tbl_DailyPosting
+WHERE registrationNumber = ${q("reg")}
+ORDER BY accountingDate, roomNumber;
+
+SELECT particulars, revenueCode, amount, accountingDate, createdDate
+FROM tbl_GuestBillPostingDetail
+WHERE registrationNumber = ${q("reg")}
+ORDER BY createdDate;`,
+            ["Billing"],
+          ),
+
+          report(
+            "Lost / missing guest bill",
+            "Check bill header, bill detail and ledger for the registration.",
+            ["reg"],
+            () => `SELECT * FROM tbl_GuestBillPosting WHERE registrationNumber = ${q("reg")} ORDER BY createdDate DESC;
+
+SELECT * FROM tbl_GuestBillPostingDetail WHERE registrationNumber = ${q("reg")} ORDER BY createdDate;
+
+SELECT * FROM tbl_GuestLedger WHERE registrationNumber = ${q("reg")} ORDER BY accountingDate;`,
+            ["Billing"],
+          ),
+
+          report(
+            "Group checkout / transferred bill",
+            "Check all guest rooms, bill records and POS-to-FO transfers.",
+            ["reg"],
+            () => `SELECT registrationNumber, roomNumber, guestName, guestStatus, groupName, isGroupPrimaryGuest
+FROM tbl_GuestDetail
+WHERE registrationNumber = ${q("reg")}
+ORDER BY roomNumber;
+
+SELECT guestBillNumber, roomNumber, grandTotal, netAmount, isBillSettled, createdDate
+FROM tbl_GuestBillPosting
+WHERE registrationNumber = ${q("reg")}
+ORDER BY createdDate;
+
+SELECT billNumber, outletName, registrationNumber, roomNumber, paymentMode, billSettlementAmount, createdDate
+FROM tbl_POSToFOSettlement
+WHERE registrationNumber = ${q("reg")}
+ORDER BY createdDate;`,
+            ["FO", "Group"],
+          ),
+
+          report(
+            "Deposit missing / incorrect",
+            "Check reservation deposit and guest billing deposit records.",
+            ["reg", "res"],
+            () => `SELECT *
+FROM tbl_ReservationDeposit
+WHERE reservationNumber = ${q("res")}
+ORDER BY createdDate;
+
+SELECT *
+FROM tbl_GuestBillingDeposit
+WHERE registrationNumber = ${q("reg")}
+  AND ISNULL(isDeleted,'N') <> 'Y'
+ORDER BY createdDate;`,
+            ["Billing"],
+          ),
+
+          report(
+            "Departures on business date",
+            "Find in-house guests due to depart on the selected business date.",
+            ["date"],
+            () =>
+              dateDecl() +
+              `SELECT registrationNumber, roomNumber, guestName, guestStatus, checkInDate, checkOutDate
+FROM tbl_GuestDetail
+WHERE ${prop()}
+  AND guestStatus = 'In House'
+  AND ${day("checkOutDate")}
+  AND ISNULL(isDeleted,'N') <> 'Y'
+ORDER BY roomNumber;`,
+            ["FO"],
+          ),
+
+          report(
+            "KOT pending / not settled",
+            "Inspect order header and status for the selected registration or table.",
+            ["reg"],
+            () => `SELECT TOP ${topN()} takeOrderId, kotNumber, outletName, tableNumber, stewardName,
+       roomNumber, totalPrice, kotStatus, billStatus, transferStatus, isKOTSettled,
+       isCancelled, accountingDate
+FROM tbl_TakeOrder
+WHERE registrationNumber = ${q("reg")}
+ORDER BY takeOrderId DESC;`,
+            ["POS"],
+          ),
+
+          report(
+            "KOT / POS bill printing problem",
+            "Check print queue, order and bill records. Queue columns may vary by installation.",
+            ["bill"],
+            () => `SELECT TOP ${topN()} Id, printType, PrinterName, QueueDate, printStatus,
+       billNumber, roomNumber, registrationNumber, callCount
+FROM tbl_PrintQueue
+WHERE billNumber = ${q("bill")}
+ORDER BY Id DESC;
+
+SELECT billNumber, outletName, tableNumber, registrationNumber, roomNumber,
+       billStatus, isBillSettled, createdDate
+FROM tbl_PosBillPosting
+WHERE billNumber = ${q("bill")};`,
+            ["POS", "Printing"],
+          ),
+
+          report(
+            "Duplicate POS orders",
+            "Look for repeated order headers for a table on the selected business date.",
+            ["table", "date"],
+            () =>
+              dateDecl() +
+              `SELECT tableNumber, outletName, kotNumber, COUNT(*) AS repeated_rows,
+       MIN(takeOrderId) AS first_order_id, MAX(takeOrderId) AS last_order_id
+FROM tbl_TakeOrder
+WHERE ${prop()}
+  AND tableNumber = ${q("table")}
+  AND ${day("accountingDate")}
+GROUP BY tableNumber, outletName, kotNumber
+HAVING COUNT(*) > 1
+ORDER BY last_order_id DESC;`,
+            ["POS"],
+          ),
+
+          report(
+            "POS bill settlement problem",
+            "Compare POS bill header with settlement records.",
+            ["bill"],
+            () => `SELECT billNumber, outletName, tableNumber, registrationNumber, roomNumber,
+       totalPrice, totalServiceCharge, totalTax, netAmount, billStatus, isBillSettled, createdDate
+FROM tbl_PosBillPosting
+WHERE billNumber = ${q("bill")};
+
+SELECT billNumber, outletName, netAmount, billSettlementAmount, dueAmount,
+       billSettlementBy, billSettlementDate, isBillSettled, billStatus
+FROM tbl_PosBillSettlement
+WHERE billNumber = ${q("bill")};`,
+            ["POS", "Billing"],
+          ),
+        ],
+
+        /* =========================================================
+   FRONT OFFICE
+========================================================= */
+        "Front Office": [
+          report(
+            "Business date",
+            "Show the active accounting date.",
+            [],
+            () => `SELECT TOP 5 accountingDate, propertyCode, isActive, isDeleted
+FROM tbl_AccountingDate
+ORDER BY accountingDate DESC;`,
+          ),
+
+          report(
+            "Check-in / registration record",
+            "Registration header for a guest stay.",
+            ["reg"],
+            () =>
+              `SELECT * FROM tbl_RegistrationMaster WHERE registrationNumber = ${q("reg")};`,
+          ),
+
+          report(
+            "Reservation record",
+            "Reservation details before and after check-in.",
+            ["res"],
+            () =>
+              `SELECT * FROM tbl_RegistrationMasterTemp WHERE reservationNumber = ${q("res")};`,
+          ),
+
+          report(
+            "Rooms in a registration",
+            "Room-wise guest detail.",
+            ["reg"],
+            () =>
+              `SELECT * FROM tbl_GuestDetail WHERE registrationNumber = ${q("reg")} ORDER BY roomNumber;`,
+          ),
+
+          report(
+            "Stay summary (FO master)",
+            "Room type, plan, rate and stay details.",
+            ["reg"],
+            () => `SELECT roomNumber, roomType, roomCategoryName, planName, roomRate, roomVAT,
+       roomSCH, planRate, paxCount, checkInDate, checkoutDate, accountingDate
+FROM tbl_FOMaster
+WHERE registrationNumber = ${q("reg")}
+ORDER BY roomNumber;`,
+          ),
+
+          report(
+            "Occupancy on a date",
+            "Guest and room occupancy records for a business date.",
+            ["date"],
+            () =>
+              dateDecl() +
+              `SELECT registrationNumber, roomNumber, checkInDate, checkOutDate, numberOfGuest,
+       mealPlanName, guestClassification, companyProfile
+FROM tbl_FOOccupancyData
+WHERE ${prop()} AND ${day("accountingDate")}
+ORDER BY roomNumber;`,
+          ),
+
+          report(
+            "Room status history",
+            "Newest status rows for a room.",
+            ["room"],
+            () => `SELECT TOP ${topN()} roomNumber, roomStatus, roomDate, fromDate, toDate,
+       status, roomAvailability, createdDate
+FROM tbl_RoomStatusInformation
+WHERE roomNumber = ${q("room")}
+ORDER BY rowId DESC;`,
+          ),
+
+          report(
+            "Guests blocking room-rate posting",
+            "In-house guests leaving on the selected date.",
+            ["date"],
+            () =>
+              dateDecl() +
+              `SELECT registrationNumber, roomNumber, checkInDate, checkOutDate
+FROM tbl_GuestDetail
+WHERE ${prop()} AND guestStatus = 'In House'
+  AND ${day("checkOutDate")}
+ORDER BY roomNumber;`,
+          ),
+        ],
+
+        /* =========================================================
+   BILLING
+========================================================= */
+        Billing: [
+          report(
+            "Daily room posting",
+            "Nightly room charges per room.",
+            ["reg"],
+            () => `SELECT roomNumber, accountingDate, perDayCharge, rate, localRate, tax,
+       serviceCharge, revenueCode, isTxnMerged, isTxnSplitted
+FROM tbl_DailyPosting
+WHERE registrationNumber = ${q("reg")}
+ORDER BY accountingDate, roomNumber;`,
+          ),
+
+          report(
+            "Room rate posting",
+            "Room-rate postings for a registration.",
+            ["reg"],
+            () => `SELECT roomNumber, accountingDate, totalRoomRate, totalMealRate, roomTax,
+       roomServiceCharge, createdDate
+FROM tbl_RoomRatePosting
+WHERE registrationNumber = ${q("reg")}
+ORDER BY accountingDate, roomNumber;`,
+          ),
+
+          report(
+            "Guest bill totals",
+            "Final bill amounts by registration.",
+            ["reg"],
+            () => `SELECT guestBillNumber, roomNumber, totalRate, discountAllowance, totalTax,
+       totalDeposit, grandTotal, netAmount, isBillSettled, createdDate
+FROM tbl_GuestBillPosting
+WHERE registrationNumber = ${q("reg")}
+ORDER BY createdDate;`,
+          ),
+
+          report(
+            "Final bill detail",
+            "Bill detail by registration.",
+            ["reg"],
+            () => `SELECT BillNumber, roomNumber, totalRate, discountAllowance, totalActualAmount,
+       totalServiceCharge, taxableAmount, totalTax, totalDeposit, grandTotal,
+       paidOut, netAmount, isExtra, accountingDate
+FROM tbl_BillDetail
+WHERE registrationNumber = ${q("reg")}
+ORDER BY BillNumber;`,
+          ),
+
+          report(
+            "Deposits",
+            "Reservation and guest deposits.",
+            ["res", "reg"],
+            () => `SELECT * FROM tbl_ReservationDeposit WHERE reservationNumber = ${q("res")};
+
+SELECT *
+FROM tbl_GuestBillingDeposit
+WHERE registrationNumber = ${q("reg")}
+ORDER BY createdDate;`,
+          ),
+
+          report(
+            "Discounts and allowances",
+            "Discounts applied to a registration.",
+            ["reg"],
+            () => `SELECT *
+FROM tbl_GuestBillingDiscountAllowance
+WHERE registrationNumber = ${q("reg")};`,
+          ),
+
+          report(
+            "Night balance by date",
+            "Night-audit balance rows for a business date.",
+            ["date"],
+            () =>
+              dateDecl() +
+              `SELECT TOP ${topN()} nightBalanceId, particularDescription, particularAmount,
+       serviceChargeAmount, taxAmount, billNumberSettle, accountingDate
+FROM tbl_NightBalance
+WHERE ${day("accountingDate")}
+ORDER BY nightBalanceId DESC;`,
+          ),
+        ],
+
+        /* =========================================================
+   POS
+========================================================= */
+        POS: [
+          report(
+            "POS bill by number",
+            "Restaurant bill header and settlement status.",
+            ["bill"],
+            () => `SELECT billNumber, outletName, tableNumber, stewardName, registrationNumber, roomNumber,
+       totalPrice, totalServiceCharge, totalTax, netAmount, billStatus, isBillSettled,
+       accountingDate, createdDate
+FROM tbl_PosBillPosting
+WHERE billNumber = ${q("bill")};`,
+          ),
+
+          report(
+            "POS bills of a guest",
+            "POS bills linked to a registration.",
+            ["reg"],
+            () => `SELECT billNumber, outletName, roomNumber, totalPrice, totalServiceCharge, totalTax,
+       netAmount, billStatus, isBillSettled, accountingDate, createdDate
+FROM tbl_PosBillPosting
+WHERE registrationNumber = ${q("reg")}
+ORDER BY createdDate;`,
+          ),
+
+          report(
+            "POS settlement",
+            "Settlement information for a bill.",
+            ["bill"],
+            () => `SELECT billNumber, outletName, netAmount, billSettlementAmount, dueAmount,
+       billSettlementBy, billSettlementDate, isBillSettled, billStatus,
+       registrationNumber, roomNumber
+FROM tbl_PosBillSettlement
+WHERE billNumber = ${q("bill")};`,
+          ),
+
+          report(
+            "Charged to room",
+            "POS bills transferred to FO for a guest.",
+            ["reg"],
+            () => `SELECT billNumber, outletName, roomNumber, paymentMode, totalPrice, totalTax,
+       totalServiceCharge, discount, billSettlementAmount, accountingDate, createdDate
+FROM tbl_POSToFOSettlement
+WHERE registrationNumber = ${q("reg")}
+ORDER BY createdDate;`,
+          ),
+
+          report(
+            "Orders for a guest",
+            "KOT/order headers linked to a registration.",
+            ["reg"],
+            () => `SELECT TOP ${topN()} takeOrderId, kotNumber, outletName, tableNumber, stewardName,
+       roomNumber, totalPrice, grandTotal, kotStatus, billStatus, transferStatus,
+       isKOTSettled, isCancelled, accountingDate
+FROM tbl_TakeOrder
+WHERE registrationNumber = ${q("reg")}
+ORDER BY takeOrderId DESC;`,
+          ),
+
+          report(
+            "KOT items by bill",
+            "Order items associated with the bill's order id.",
+            ["bill"],
+            () => `SELECT TOP ${topN()} *
+FROM tbl_KOTOrderItems
+WHERE takeOrderId IN (SELECT takeOrderId FROM tbl_PosBillPosting WHERE billNumber = ${q("bill")});`,
+          ),
+
+          report(
+            "POS bill detail lines",
+            "Item lines posted on a POS bill.",
+            ["bill"],
+            () => `SELECT TOP ${topN()} kotNumber, itemName, quantity, rate, value,
+       discountAmount, serviceChargeAmount, taxAmount, netAmount, itemStatus
+FROM tbl_PosBillPostingDetail
+WHERE billNumber = ${q("bill")}
+ORDER BY posBillPostingDetailId;`,
+          ),
+
+          report(
+            "Print queue",
+            "Recent print jobs for a bill.",
+            ["bill"],
+            () => `SELECT TOP ${topN()} Id, printType, PrinterName, QueueDate, printStatus,
+       billNumber, roomNumber, registrationNumber, callCount
+FROM tbl_PrintQueue
+WHERE billNumber = ${q("bill")}
+ORDER BY Id DESC;`,
+          ),
+
+          report(
+            "Restaurant table status",
+            "Check the status of one POS table.",
+            ["table"],
+            () => `SELECT restaurantName, tableNumber, classificationName,
+       ISNULL(tableStatus,'Available') AS tableStatus
+FROM tbl_RestaurantMaster
+WHERE ${prop()} AND tableNumber = ${q("table")}
+ORDER BY restaurantName;`,
+          ),
+        ],
+
+        /* =========================================================
+   FINANCE & STOCK
+========================================================= */
+        "Finance & Stock": [
+          report(
+            "Finance vouchers by date",
+            "Finance transaction headers for a date.",
+            ["date"],
+            () =>
+              dateDecl() +
+              `SELECT TOP ${topN()} transactionDate, transactionType, VoucherNumber, billNumber,
+       amount, totalDebit, totalCredit, status, accountingDate
+FROM tbl_FinanceTransaction
+WHERE ${prop()} AND ${day("accountingDate")}
+ORDER BY financeTransactionId DESC;`,
+          ),
+
+          report(
+            "Voucher lines",
+            "Debit and credit details for a voucher number.",
+            ["search"],
+            () => `SELECT voucherNumber, accountName, revenueCode, description, billNumber,
+       currency, debitAmount, creditAmount, netAmount, transactionDate
+FROM tbl_FinanceTransactionDetail
+WHERE voucherNumber = ${q("search")}
+ORDER BY financeTransactionDetailId;`,
+          ),
+
+          report(
+            "Find chart of account",
+            "Search account names.",
+            ["search"],
+            () => `SELECT accountCode, fullName, accountType, glType, status
+FROM tbl_ChartOfAccounts
+WHERE fullName LIKE ${like("search")}
+ORDER BY accountCode;`,
+          ),
+
+          report(
+            "Store issues by date",
+            "Inventory issue transactions for a date.",
+            ["date"],
+            () =>
+              dateDecl() +
+              `SELECT TOP ${topN()} IssueId, BatchNumber, TransactionDate, StoreId, ItemId,
+       Quantity, Rate, reference, fn_isPosted, fn_voucherNumber
+FROM tbl_SecondaryIssue
+WHERE ${prop()} AND ${day("TransactionDate")}
+ORDER BY IssueId DESC;`,
+          ),
+
+          report(
+            "Find vendor",
+            "Search vendor master by name.",
+            ["search"],
+            () => `SELECT vendorCode, fullName, vendorType, city, telephone, status, closingBalanceAmount
+FROM tbl_VendorMaster
+WHERE fullName LIKE ${like("search")}
+ORDER BY fullName;`,
+          ),
+        ],
+
+        /* =========================================================
+   USERS & LOGS
+========================================================= */
+        "Users & Logs": [
+          report(
+            "Users",
+            "User accounts and access indicators. Password fields are not selected.",
+            [],
+            () => `SELECT TOP ${topN()} userId, userName, userGroup, userAccessLevel, isPosUser,
+       maxDiscountAllowed, lastLogin, isCurrentlyLoggedIn, loginAttempts
+FROM tbl_User
+ORDER BY userName;`,
+          ),
+
+          report(
+            "Roles of a user",
+            "Find roles assigned to a username.",
+            ["search"],
+            () => `SELECT u.userName, ur.RoleId
+FROM tbl_ApplicationUserRoles ur
+JOIN tbl_User u ON u.userId = ur.UserId
+WHERE u.userName = ${q("search")};`,
+          ),
+
+          report(
+            "Latest login logs",
+            "Recent login attempts and reasons.",
+            [],
+            () => `SELECT TOP ${topN()} createdDate, logType, logStatus, reason, iP, BrowserName
+FROM tbl_LoginLogs
+ORDER BY createdDate DESC;`,
+          ),
+
+          report(
+            "Activity timeline",
+            "Recent application activity.",
+            [],
+            () => `SELECT TOP ${topN()} activityDate, activityUser, module, activity, referenceNo
+FROM tbl_ActivityLog
+ORDER BY rowId DESC;`,
+          ),
+
+          report(
+            "Activity for registration",
+            "Activity records mentioning a registration.",
+            ["reg"],
+            () => `SELECT activityDate, activityUser, module, activity, referenceNo
+FROM tbl_ActivityLog
+WHERE referenceNo = ${q("reg")}
+ORDER BY rowId DESC;`,
+          ),
+
+          report(
+            "CBMS queue",
+            "Tax integration queue status.",
+            [],
+            () => `SELECT TOP ${topN()} billNumber, queueDate, queueStatus, billType, cbmsRemarks
+FROM tbl_CBMSQueue
+ORDER BY queueDate DESC;`,
+          ),
+
+          report(
+            "XML integration log",
+            "Recent integration request references, excluding XML body.",
+            [],
+            () => `SELECT TOP ${topN()} logrefId, referenceNo, requestFrom
+FROM tbl_XMLLogData
+ORDER BY logrefId DESC;`,
+          ),
+        ],
+
+        /* =========================================================
+   ERRORS & TOOLS
+========================================================= */
+        "Errors & Tools": [
+          report(
+            "Latest application errors",
+            "Start here when a page or action fails.",
+            [],
+            () => `SELECT TOP ${topN()} rowId, createdDate, errorPage, errorMsg
+FROM tbl_ErrorLogs
+ORDER BY rowId DESC;`,
+          ),
+
+          report(
+            "Full detail of latest error",
+            "Includes the error detail / stack trace.",
+            [],
+            () => `SELECT TOP ${topN()} rowId, createdDate, errorPage, errorDetails
+FROM tbl_ErrorLogs
+ORDER BY rowId DESC;`,
+          ),
+
+          report(
+            "Search error message",
+            "Find error rows containing a phrase.",
+            ["search"],
+            () => `SELECT TOP ${topN()} rowId, createdDate, errorPage, errorMsg
+FROM tbl_ErrorLogs
+WHERE errorMsg LIKE ${like("search")}
+ORDER BY rowId DESC;`,
+          ),
+
+          report(
+            "Stored procedures containing text",
+            "Search stored procedure definitions for a table, column or message.",
+            ["search"],
+            () => `SELECT OBJECT_SCHEMA_NAME(object_id) AS schema_name,
+       OBJECT_NAME(object_id) AS procedure_name
+FROM sys.sql_modules
+WHERE definition LIKE ${like("search")}
+ORDER BY procedure_name;`,
+          ),
+
+          report(
+            "Inspect table columns",
+            "Use a known table name to inspect its columns without selecting table data.",
+            ["search"],
+            () => `SELECT c.column_id, c.name AS column_name, TYPE_NAME(c.user_type_id) AS data_type,
+       c.max_length, c.is_nullable
+FROM sys.columns c
+WHERE c.object_id = OBJECT_ID(${q("search")})
+ORDER BY c.column_id;`,
+          ),
+
+          report(
+            "Newest rows of a known table",
+            "Use only a trusted table name; check schema before running.",
+            ["search"],
+            () => `-- Replace the placeholder with a verified table name before running.
+SELECT TOP ${topN()} *
+FROM <verified_schema_and_table>
+ORDER BY rowId DESC;`,
+          ),
+        ],
+      };
+
+      /* =========================================================
+   APPLICATION RENDERING
+========================================================= */
+
+      const tabs = [
+        "Dashboard",
+        "Guest Trace",
+        "Front Office",
+        "Billing",
+        "POS",
+        "Finance & Stock",
+        "Users & Logs",
+        "Errors & Tools",
+      ];
+
+      function save() {
+        try {
+          const s = {};
+          inputIds.forEach((k) => (s[k] = val(k)));
+          localStorage.setItem("hms-helper-settings", JSON.stringify(s));
+        } catch (e) {}
+      }
+
+      function load() {
+        try {
+          const s = JSON.parse(
+            localStorage.getItem("hms-helper-settings") || "{}",
+          );
+          inputIds.forEach((k) => {
+            if (typeof s[k] === "string" && $(k)) $(k).value = s[k];
+          });
+        } catch (e) {}
+      }
+
+      function card(r) {
+        const el = document.createElement("section");
+        el.className = "card";
+
+        const h = document.createElement("div");
+        h.className = "cardhead";
+
+        const l = document.createElement("div");
+        const title = document.createElement("h3");
+        title.textContent = r.title;
+
+        const desc = document.createElement("p");
+        desc.textContent = r.desc;
+
+        l.append(title, desc);
+
+        const b = document.createElement("button");
+        b.className = "copy";
+        b.type = "button";
+        b.textContent = "Copy SQL";
+
+        h.append(l, b);
+        el.append(h);
+
+        if (r.needs.length) {
+          const f = document.createElement("div");
+          f.className = "filters";
+
+          r.needs.forEach((k) => {
+            const w = document.createElement("div");
+            const lab = document.createElement("label");
+            const inp = document.createElement("input");
+
+            lab.textContent = labels[k];
+            inp.value = val(k);
+            inp.placeholder = labels[k];
+            inp.type = k === "date" ? "date" : "text";
+
+            inp.addEventListener("input", () => {
+              $(k).value = inp.value;
+              save();
+              renderCode();
+            });
+
+            w.append(lab, inp);
+            f.append(w);
+          });
+
+          el.append(f);
+        }
+
+        const code = document.createElement("code");
+        const pre = document.createElement("pre");
+        pre.append(code);
+        el.append(pre);
+
+        function renderCode() {
+          code.textContent = head(r.build());
+          b.dataset.sql = code.textContent;
+          const missing = r.needs.filter((k) => !val(k));
+          b.title = missing.length
+            ? "Fill the required details in the left panel or above the query."
+            : "Copy generated SQL";
+        }
+
+        renderCode();
+        b.addEventListener("click", () => copy(b.dataset.sql, b));
+
+        return el;
+      }
+
+      function copy(text, btn) {
+        const original = btn.textContent;
+        const done = () => {
+          btn.textContent = "Copied";
+          setTimeout(() => (btn.textContent = original), 1200);
+        };
+
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(done, () => fallback(text, done));
+        } else {
+          fallback(text, done);
+        }
+      }
+
+      function fallback(text, done) {
+        const t = document.createElement("textarea");
+        t.value = text;
+        document.body.append(t);
+        t.select();
+
+        try {
+          document.execCommand("copy");
+          done();
+        } catch (e) {
+          alert("Copy failed. Select and copy the SQL manually.");
+        }
+
+        t.remove();
+      }
+
+      function render() {
+        const nav = $("tabs");
+        const content = $("content");
+
+        nav.replaceChildren();
+
+        tabs.forEach((name) => {
+          const b = document.createElement("button");
+          b.textContent = name;
+          b.type = "button";
+          b.setAttribute("aria-selected", String(state.tab === name));
+
+          b.onclick = () => {
+            state.tab = name;
+            state.visible = 5;
+            state.reportQuery = "";
+            const rs = $("reportSearch");
+            if (rs) rs.value = "";
+            const rc = $("reportClear");
+            if (rc) rc.hidden = true;
+            render();
+          };
+
+          nav.append(b);
+        });
+
+        content.replaceChildren();
+
+        const query = state.reportQuery.trim();
+
+        if (query) {
+          const all = [];
+
+          Object.entries(reports).forEach(([cat, list]) => {
+            list.forEach((r) => all.push({ cat, r }));
+          });
+
+          const scored = all
+            .map((x) => ({ ...x, score: scoreReport(query, x.r, x.cat) }))
+            .filter((x) => x.score)
+            .sort(
+              (a, b) =>
+                a.score.mx - b.score.mx ||
+                a.score.sum - b.score.sum ||
+                a.score.ts - b.score.ts,
+            );
+
+          const p = document.createElement("p");
+          p.className = "intro";
+          p.textContent = scored.length
+            ? scored.length +
+              " matching " +
+              (scored.length === 1 ? "report" : "reports")
+            : "";
+          content.append(p);
+
+          if (!scored.length) {
+            const e = document.createElement("div");
+            e.className = "empty";
+            e.textContent = "No matching results found";
+            content.append(e);
+            return;
+          }
+
+          const grid = document.createElement("div");
+          grid.className = "tiles";
+
+          scored.slice(0, state.visible).forEach(({ cat, r }) => {
+            const b = document.createElement("button");
+            b.className = "tile";
+            b.type = "button";
+
+            const s1 = document.createElement("strong");
+            s1.textContent = r.title;
+
+            const s2 = document.createElement("span");
+            s2.textContent = r.desc + " • " + cat;
+
+            b.append(s1, s2);
+            b.onclick = () => {
+              state.selected = r;
+              renderSelected();
+            };
+
+            grid.append(b);
+          });
+
+          content.append(grid);
+
+          const lm = loadMoreBtn(scored.length);
+          if (lm) content.append(lm);
+
+          return;
+        }
+
+        if (state.tab === "Dashboard") {
+          const p = document.createElement("p");
+          p.className = "intro";
+          p.textContent =
+            "Choose the support issue closest to the client's problem. These reports are investigation starting points, not automatic fixes.";
+          content.append(p);
+
+          const groups = [
+            [
+              "Front Office",
+              [
+                "Checkout not completing",
+                "Room still occupied after checkout",
+                "Guest still appearing In-House",
+                "Room status mismatch",
+                "Guest details missing at checkout",
+                "Room charges missing from bill",
+                "Lost / missing guest bill",
+                "Group checkout / transferred bill",
+                "Deposit missing / incorrect",
+                "Departures on business date",
+              ],
+            ],
+            [
+              "POS & Printing",
+              [
+                "KOT pending / not settled",
+                "KOT / POS bill printing problem",
+                "Duplicate POS orders",
+                "POS bill settlement problem",
+              ],
+            ],
+          ];
+
+          let shown = 0;
+
+          groups.forEach(([name, names]) => {
+            const h = document.createElement("h2");
+            h.className = "section-title";
+            h.textContent = name;
+            content.append(h);
+
+            const grid = document.createElement("div");
+            grid.className = "tiles";
+
+            names.forEach((n) => {
+              if (shown >= state.visible) return;
+
+              const r = reports.Dashboard.find((x) => x.title === n);
+              if (!r) return;
+
+              shown++;
+
+              const b = document.createElement("button");
+              b.className = "tile";
+              b.type = "button";
+
+              const strong = document.createElement("strong");
+              strong.textContent = r.title;
+
+              const span = document.createElement("span");
+              span.textContent = r.desc;
+
+              b.append(strong, span);
+              b.onclick = () => {
+                state.selected = r;
+                renderSelected();
+              };
+
+              grid.append(b);
+            });
+
+            content.append(grid);
+          });
+
+          const notice = document.createElement("div");
+          notice.className = "notice warning";
+          notice.style.marginTop = "18px";
+          notice.textContent =
+            "Important: Old support tickets contain case-specific manual database changes. This helper deliberately does not generate UPDATE or DELETE statements. Verify the records and escalate before any data correction.";
+          content.append(notice);
+
+          const totalTiles = groups.reduce((n, g) => n + g[1].length, 0);
+          const dlm = loadMoreBtn(totalTiles);
+          if (dlm) content.append(dlm);
+
+          if (state.selected) {
+            content.append(document.createElement("hr"));
+            content.append(card(state.selected));
+          }
+
+          return;
+        }
+
+        const list = reports[state.tab] || [];
+        const intro = document.createElement("p");
+        intro.className = "intro";
+        intro.textContent =
+          state.tab === "Guest Trace"
+            ? "Follow one registration from check-in through room charges, ledger and final bill."
+            : "Choose a query and fill in the required search details.";
+        content.append(intro);
+
+        if (state.tab === "Errors & Tools") {
+          const n = document.createElement("div");
+          n.className = "notice";
+          n.textContent =
+            "For unknown errors, first capture the latest error row and its full detail. Use the procedure search only after identifying the relevant table, column or error phrase.";
+          content.append(n);
+        }
+
+        list.slice(0, state.visible).forEach((r) => content.append(card(r)));
+
+        const lm2 = loadMoreBtn(list.length);
+        if (lm2) content.append(lm2);
+      }
+
+      function renderSelected() {
+        const content = $("content");
+        content.querySelectorAll(".card").forEach((x) => x.remove());
+        content.append(card(state.selected));
+      }
+
+      /* Settings panel */
+      $("settingsBtn").addEventListener("click", () => {
+        const p = $("settings");
+        p.hidden = !p.hidden;
+        $("settingsBtn").setAttribute("aria-expanded", String(!p.hidden));
+      });
+
+      document.addEventListener("click", (e) => {
+        if (
+          !$("settings").hidden &&
+          !$("settings").contains(e.target) &&
+          e.target !== $("settingsBtn")
+        ) {
+          $("settings").hidden = true;
+          $("settingsBtn").setAttribute("aria-expanded", "false");
+        }
+      });
+
+      /* Theme */
+      $("themeBtn").addEventListener("click", () => {
+        const dark = document.documentElement.dataset.theme !== "dark";
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        localStorage.setItem("hms-helper-theme", dark ? "dark" : "light");
+      });
+
+      try {
+        const t = localStorage.getItem("hms-helper-theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+
+      /* Search input persistence and report refresh */
+      inputIds.forEach((k) => {
+        $(k).addEventListener("input", () => {
+          save();
+          render();
+        });
+      });
+
+      /* Report search */
+      let reportTimer = null;
+
+      $("reportSearch").addEventListener("input", (e) => {
+        clearTimeout(reportTimer);
+        $("reportClear").hidden = !e.target.value;
+
+        reportTimer = setTimeout(() => {
+          state.reportQuery = e.target.value;
+          state.visible = 5;
+          render();
+        }, 150);
+      });
+
+      $("reportClear").addEventListener("click", () => {
+        const inp = $("reportSearch");
+        inp.value = "";
+        state.reportQuery = "";
+        state.visible = 5;
+        $("reportClear").hidden = true;
+        render();
+        inp.focus();
+      });
+
+      /* Initial load */
+      load();
+      render();
+    </script>
+  </body>
 </html>
